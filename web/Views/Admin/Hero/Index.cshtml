@@ -1,0 +1,50 @@
+@model List<AlRiwaf.Data.Entities.HeroSection>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Hero Section";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+}
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Daftar Hero</h2>
+        @if (canEdit)
+        {
+            <a class="btn-primary" href="/Admin/Hero/Create">Tambah</a>
+        }
+    </div>
+    <table class="data">
+        <thead>
+            <tr>
+                <th>Judul</th>
+                <th>Badge</th>
+                <th>Urutan</th>
+                <th>Status</th>
+                <th>Background</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Judul</td>
+                <td>@item.BadgeText</td>
+                <td>@item.Urutan</td>
+                <td><span class="badge @(item.IsActive ? "on" : "off")">@(item.IsActive ? "Aktif" : "Nonaktif")</span></td>
+                <td>@(item.BackgroundFile ?? "-")</td>
+                <td class="actions">
+                    <a class="btn-secondary" href="/Admin/Hero/Edit/@item.Id">@(canEdit ? "Edit" : "Lihat")</a>
+                    @if (canEdit)
+                    {
+                        <form method="post" action="/Admin/Hero/Delete/@item.Id" onsubmit="return confirm('Hapus hero ini?');">
+                            @Html.AntiForgeryToken()
+                            <button class="btn-danger" type="submit">Hapus</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

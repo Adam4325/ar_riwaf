@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LaunchProfileName>http</LaunchProfileName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="4.14.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.6" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.6">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\shared\AlRiwaf.Data.csproj" />
+  </ItemGroup>
+
+  <!-- Hindari MSB3027: DLL terkunci oleh instance API yang masih jalan -->
+  <Target Name="StopRunningApiBeforeBuild" BeforeTargets="BeforeBuild">
+    <Exec Command="taskkill /F /IM AlRiwaf.Api.exe /T &gt;NUL 2&gt;&amp;1 &amp; exit /B 0"
+          IgnoreExitCode="true"
+          Condition="'$(OS)' == 'Windows_NT'" />
+  </Target>
+
+</Project>

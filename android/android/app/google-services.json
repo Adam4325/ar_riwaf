@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "632358132676",
+    "project_id": "riwafchat",
+    "storage_bucket": "riwafchat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:632358132676:android:02e89c1643c351e2f2e291",
+        "android_client_info": {
+          "package_name": "com.alriwaf.al_riwaf"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFBRfVaHyseXlRk0k2XQB4xfcJCUj1CDI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

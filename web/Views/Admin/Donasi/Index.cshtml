@@ -1,0 +1,27 @@
+@model AlRiwaf.Data.Entities.DonasiSetting
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Pengaturan Donasi";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+}
+<div class="panel">
+    <div class="panel-head"><h2>Section Donasi & QRIS</h2></div>
+    <div class="panel-body">
+        <form method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div class="full"><label>Judul</label><input asp-for="Judul" readonly="@(!canEdit)" /></div>
+                <div class="full"><label>Deskripsi / Hadits</label><textarea asp-for="Deskripsi" readonly="@(!canEdit)"></textarea></div>
+                <div class="full">
+                    <label>QRIS (file_name)</label>
+                    <input type="file" name="qrisFile" accept="image/*" disabled="@(!canEdit)" />
+                    @if (!string.IsNullOrEmpty(Model.QrisFile)) { <small>Saat ini: @Model.QrisFile</small> }
+                </div>
+            </div>
+            @if (canEdit)
+            {
+                <div class="form-actions"><button class="btn-primary" type="submit">Simpan</button></div>
+            }
+        </form>
+    </div>
+</div>

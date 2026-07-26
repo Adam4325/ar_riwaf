@@ -1,0 +1,22 @@
+@model AlRiwaf.Data.Entities.RekeningDonasi
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Id > 0 ? "Edit Rekening" : "Tambah Rekening";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+<div class="panel"><div class="panel-body">
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div class="form-grid">
+        <div class="full"><label>Nama Bank</label><input asp-for="NamaBank" readonly="@(!canEdit)" /></div>
+        <div><label>No Rekening</label><input asp-for="NoRekening" readonly="@(!canEdit)" /></div>
+        <div><label>Atas Nama</label><input asp-for="AtasNama" readonly="@(!canEdit)" /></div>
+        <div><label>Urutan</label><input asp-for="Urutan" readonly="@(!canEdit)" /></div>
+        <div><label><input asp-for="IsActive" disabled="@(!canEdit)" /> Aktif</label></div>
+    </div>
+    <div class="form-actions">
+        <a class="btn-ghost" href="/Admin/Rekening">Batal</a>
+        @if (canEdit) { <button class="btn-primary" type="submit">Simpan</button> }
+    </div>
+</form>
+</div></div>

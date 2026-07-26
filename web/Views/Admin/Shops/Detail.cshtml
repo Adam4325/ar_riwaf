@@ -1,0 +1,121 @@
+@model AlRiwaf.Data.Entities.Shop
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Detail Toko";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+    var badge = Model.Status switch
+    {
+        "Approved" => "on",
+        "Rejected" => "off",
+        _ => "edit"
+    };
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>@Model.NamaToko</h2>
+        <div class="actions">
+            <a class="btn-ghost" href="/Admin/Shops">Kembali</a>
+        </div>
+    </div>
+    <div class="panel-body">
+        <div class="detail-meta">
+            <div class="detail-meta-card">
+                <h3>Informasi toko</h3>
+                <dl class="detail-list">
+                    <div>
+                        <dt>Status</dt>
+                        <dd><span class="badge @badge">@Model.Status</span></dd>
+                    </div>
+                    <div>
+                        <dt>Alamat</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(Model.Alamat) ? "-" : Model.Alamat)</dd>
+                    </div>
+                    <div>
+                        <dt>Koordinat</dt>
+                        <dd>@Model.Latitude, @Model.Longitude</dd>
+                    </div>
+                    <div>
+                        <dt>Deskripsi</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(Model.Deskripsi) ? "-" : Model.Deskripsi)</dd>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.CatatanAdmin))
+                    {
+                        <div>
+                            <dt>Catatan admin</dt>
+                            <dd>@Model.CatatanAdmin</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+            <div class="detail-meta-card">
+                <h3>Pemilik</h3>
+                <dl class="detail-list">
+                    <div>
+                        <dt>Nama</dt>
+                        <dd>@Model.Owner.NamaLengkap</dd>
+                    </div>
+                    <div>
+                        <dt>Username</dt>
+                        <dd>@Model.Owner.Username</dd>
+                    </div>
+                    <div>
+                        <dt>Telepon</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(Model.Owner.Telepon) ? "-" : Model.Owner.Telepon)</dd>
+                    </div>
+                    <div>
+                        <dt>Diajukan</dt>
+                        <dd>@Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        @if (canEdit && Model.Status == "Pending")
+        {
+            <div class="detail-actions">
+                <form method="post" action="/Admin/Shops/Approve/@Model.Id">
+                    @Html.AntiForgeryToken()
+                    <button class="btn-primary" type="submit">Approve Toko</button>
+                </form>
+                <form method="post" action="/Admin/Shops/Reject/@Model.Id" class="detail-reject">
+                    @Html.AntiForgeryToken()
+                    <input name="catatanAdmin" placeholder="Catatan penolakan" />
+                    <button class="btn-danger" type="submit">Reject</button>
+                </form>
+            </div>
+        }
+
+        <div class="detail-section">
+            <div class="detail-section-head">
+                <h3>Produk (@Model.Products.Count)</h3>
+            </div>
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Harga</th>
+                            <th>Stok</th>
+                            <th>Aktif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.Products.Count == 0)
+                    {
+                        <tr><td colspan="4" class="muted">Belum ada produk.</td></tr>
+                    }
+                    @foreach (var p in Model.Products.OrderBy(x => x.Nama))
+                    {
+                        <tr>
+                            <td>@p.Nama</td>
+                            <td>Rp @p.Harga.ToString("N0")</td>
+                            <td>@p.Stok</td>
+                            <td>@(p.IsActive ? "Ya" : "Tidak")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

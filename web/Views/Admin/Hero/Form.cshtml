@@ -1,0 +1,73 @@
+@model AlRiwaf.Data.Entities.HeroSection
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Hero" : "Tambah Hero";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+
+<div class="panel">
+    <div class="panel-body">
+        <form method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div class="full">
+                    <label asp-for="BadgeText">Badge</label>
+                    <input asp-for="BadgeText" readonly="@(!canEdit)" />
+                </div>
+                <div class="full">
+                    <label asp-for="TeksArab">Teks Arab</label>
+                    <input asp-for="TeksArab" readonly="@(!canEdit)" />
+                </div>
+                <div class="full">
+                    <label asp-for="Judul">Judul</label>
+                    <input asp-for="Judul" readonly="@(!canEdit)" />
+                </div>
+                <div class="full">
+                    <label asp-for="Deskripsi">Deskripsi</label>
+                    <textarea asp-for="Deskripsi" readonly="@(!canEdit)"></textarea>
+                </div>
+                <div>
+                    <label asp-for="Cta1Teks">CTA 1 Teks</label>
+                    <input asp-for="Cta1Teks" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label asp-for="Cta1Url">CTA 1 URL</label>
+                    <input asp-for="Cta1Url" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label asp-for="Cta2Teks">CTA 2 Teks</label>
+                    <input asp-for="Cta2Teks" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label asp-for="Cta2Url">CTA 2 URL</label>
+                    <input asp-for="Cta2Url" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label asp-for="Urutan">Urutan</label>
+                    <input asp-for="Urutan" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label>
+                        <input asp-for="IsActive" disabled="@(!canEdit)" /> Aktif
+                    </label>
+                </div>
+                <div class="full">
+                    <label>Background (file_name)</label>
+                    <input type="file" name="backgroundFile" accept="image/*" disabled="@(!canEdit)" />
+                    @if (!string.IsNullOrEmpty(Model.BackgroundFile))
+                    {
+                        <small>Saat ini: @Model.BackgroundFile</small>
+                    }
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn-ghost" href="/Admin/Hero">Batal</a>
+                @if (canEdit)
+                {
+                    <button class="btn-primary" type="submit">Simpan</button>
+                }
+            </div>
+        </form>
+    </div>
+</div>

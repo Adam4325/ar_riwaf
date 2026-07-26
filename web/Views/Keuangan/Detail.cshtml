@@ -1,0 +1,142 @@
+@model AlRiwaf.Web.Models.KasDetailPublicViewModel
+@{
+    Layout = "~/Views/Shared/_PortalLayout.cshtml";
+    ViewData["Title"] = "Detail Laporan Kas";
+    ViewBag.Setting = Model.Setting;
+    ViewBag.PublicMenus = Model.PublicMenus;
+}
+
+<div class="mb-8">
+    <a href="/#keuangan" class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">← Kembali</a>
+    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full ml-3">Akuntabilitas</span>
+    <h1 class="text-3xl font-bold text-slate-900 mt-3">Detail Laporan Kas</h1>
+    <p class="text-slate-500 text-sm mt-2">Pilih periode tanggal untuk melihat rincian pemasukan dan pengeluaran.</p>
+</div>
+
+<form method="get" action="/Keuangan/Detail" class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm mb-8">
+    <div class="grid sm:grid-cols-3 gap-4 items-end">
+        <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Periode Start</label>
+            <input type="date" name="start" value="@Model.Start.ToString("yyyy-MM-dd")" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" required />
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Periode End</label>
+            <input type="date" name="end" value="@Model.End.ToString("yyyy-MM-dd")" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" required />
+        </div>
+        <div>
+            <button type="submit" class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-sm px-4 py-2.5 transition">
+                Tampilkan Detail
+            </button>
+        </div>
+    </div>
+</form>
+
+<div class="grid sm:grid-cols-3 gap-4 mb-10">
+    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Kas Masuk</span>
+        <p class="text-2xl font-extrabold text-emerald-600 mt-2">Rp @Model.TotalMasuk.ToString("N0")</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pengeluaran Operasional</span>
+        <p class="text-2xl font-extrabold text-rose-500 mt-2">Rp @Model.TotalKeluar.ToString("N0")</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Saldo Periode</span>
+        <p class="text-2xl font-extrabold text-slate-900 mt-2">Rp @Model.Saldo.ToString("N0")</p>
+        <span class="text-[11px] text-slate-400 mt-1 block">@Model.Start.ToString("dd MMM yyyy") – @Model.End.ToString("dd MMM yyyy")</span>
+    </div>
+</div>
+
+<section class="mb-10">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-slate-900">Total Kas Masuk</h2>
+        <span class="text-sm font-semibold text-emerald-700">Rp @Model.TotalMasuk.ToString("N0")</span>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                    <tr>
+                        <th class="text-left px-4 py-3 font-semibold">Nama Pendapatan</th>
+                        <th class="text-left px-4 py-3 font-semibold">Tanggal</th>
+                        <th class="text-right px-4 py-3 font-semibold">Total</th>
+                        <th class="text-left px-4 py-3 font-semibold">Note</th>
+                        <th class="text-left px-4 py-3 font-semibold">File</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Pemasukan.Count == 0)
+                {
+                    <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data pemasukan pada periode ini.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Pemasukan)
+                    {
+                        <tr class="border-t border-slate-100">
+                            <td class="px-4 py-3 font-medium text-slate-900">@item.Nama</td>
+                            <td class="px-4 py-3 text-slate-600">@item.Tanggal.ToString("dd/MM/yyyy")</td>
+                            <td class="px-4 py-3 text-right font-semibold text-emerald-700">Rp @item.Total.ToString("N0")</td>
+                            <td class="px-4 py-3 text-slate-500">@(string.IsNullOrWhiteSpace(item.Note) ? "-" : item.Note)</td>
+                            <td class="px-4 py-3">
+                                @if (!string.IsNullOrEmpty(item.FileName))
+                                {
+                                    <a href="/uploads/kas/@item.FileName" target="_blank" class="text-emerald-700 font-semibold hover:underline">Lihat</a>
+                                }
+                                else { <span class="text-slate-300">-</span> }
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-slate-900">Total Pengeluaran</h2>
+        <span class="text-sm font-semibold text-rose-600">Rp @Model.TotalKeluar.ToString("N0")</span>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                    <tr>
+                        <th class="text-left px-4 py-3 font-semibold">Nama Pengeluaran</th>
+                        <th class="text-left px-4 py-3 font-semibold">Tanggal</th>
+                        <th class="text-right px-4 py-3 font-semibold">Total</th>
+                        <th class="text-left px-4 py-3 font-semibold">Note</th>
+                        <th class="text-left px-4 py-3 font-semibold">File</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Pengeluaran.Count == 0)
+                {
+                    <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data pengeluaran pada periode ini.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Pengeluaran)
+                    {
+                        <tr class="border-t border-slate-100">
+                            <td class="px-4 py-3 font-medium text-slate-900">@item.Nama</td>
+                            <td class="px-4 py-3 text-slate-600">@item.Tanggal.ToString("dd/MM/yyyy")</td>
+                            <td class="px-4 py-3 text-right font-semibold text-rose-600">Rp @item.Total.ToString("N0")</td>
+                            <td class="px-4 py-3 text-slate-500">@(string.IsNullOrWhiteSpace(item.Note) ? "-" : item.Note)</td>
+                            <td class="px-4 py-3">
+                                @if (!string.IsNullOrEmpty(item.FileName))
+                                {
+                                    <a href="/uploads/kas/@item.FileName" target="_blank" class="text-emerald-700 font-semibold hover:underline">Lihat</a>
+                                }
+                                else { <span class="text-slate-300">-</span> }
+                            </td>
+                        </tr>
+                    }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

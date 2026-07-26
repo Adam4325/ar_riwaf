@@ -1,0 +1,79 @@
+@model AlRiwaf.Data.Entities.SiteSetting
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Pengaturan Situs";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+}
+
+<div class="panel">
+    <div class="panel-head"><h2>Profil & Footer</h2></div>
+    <div class="panel-body">
+        <form method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div>
+                    <label asp-for="NamaMasjid">Nama Masjid</label>
+                    <input asp-for="NamaMasjid" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label asp-for="Tagline">Tagline</label>
+                    <input asp-for="Tagline" readonly="@(!canEdit)" />
+                </div>
+                <div class="full">
+                    <label asp-for="Alamat">Alamat</label>
+                    <input asp-for="Alamat" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label asp-for="Telepon">Telepon</label>
+                    <input asp-for="Telepon" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label>Logo (file_name)</label>
+                    <input type="file" name="logoFile" accept="image/*" disabled="@(!canEdit)" />
+                    @if (!string.IsNullOrEmpty(Model.LogoFile))
+                    {
+                        <small>Saat ini: @Model.LogoFile</small>
+                    }
+                </div>
+                <div>
+                    <label asp-for="KotaShalat">Kota Jadwal Shalat</label>
+                    <input asp-for="KotaShalat" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label asp-for="NegaraShalat">Negara</label>
+                    <input asp-for="NegaraShalat" readonly="@(!canEdit)" />
+                </div>
+                <div class="full">
+                    <label>Audio Adzan (mp3/wav — file_name)</label>
+                    <input type="file" name="adzanFile" accept="audio/*" disabled="@(!canEdit)" />
+                    @if (!string.IsNullOrEmpty(Model.AdzanFile))
+                    {
+                        <small>Saat ini: @Model.AdzanFile · dipakai di halaman depan & Mode TV</small>
+                    }
+                    else
+                    {
+                        <small>Belum diupload — sistem pakai nada fallback /sounds/adzan.mp3 jika ada</small>
+                    }
+                </div>
+                <div class="full">
+                    <label asp-for="DeskripsiFooter">Deskripsi Footer</label>
+                    <textarea asp-for="DeskripsiFooter" readonly="@(!canEdit)"></textarea>
+                </div>
+                <div class="full">
+                    <label asp-for="LayananPengurus">Layanan Pengurus</label>
+                    <textarea asp-for="LayananPengurus" readonly="@(!canEdit)"></textarea>
+                </div>
+                <div class="full">
+                    <label asp-for="CopyrightText">Copyright</label>
+                    <input asp-for="CopyrightText" readonly="@(!canEdit)" />
+                </div>
+            </div>
+            @if (canEdit)
+            {
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </div>
+            }
+        </form>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+@model AlRiwaf.Data.Entities.KasDetail
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Id > 0 ? "Edit Detail Kas" : "Tambah Detail Kas";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+<div class="panel">
+    <div class="panel-body">
+        <form method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div>
+                    <label>Tipe</label>
+                    <select asp-for="Tipe" disabled="@(!canEdit)">
+                        <option value="Masuk">Kas Masuk (Pendapatan)</option>
+                        <option value="Keluar">Pengeluaran</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Tanggal</label>
+                    <input asp-for="Tanggal" type="date" readonly="@(!canEdit)" />
+                </div>
+                <div class="full">
+                    <label>Nama @(Model.Tipe == "Keluar" ? "Pengeluaran" : "Pendapatan")</label>
+                    <input asp-for="Nama" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label>Total (Rp)</label>
+                    <input asp-for="Total" readonly="@(!canEdit)" />
+                </div>
+                <div>
+                    <label><input asp-for="IsPublished" disabled="@(!canEdit)" /> Tampilkan di publik</label>
+                </div>
+                <div class="full">
+                    <label>Note</label>
+                    <textarea asp-for="Note" readonly="@(!canEdit)"></textarea>
+                </div>
+                <div class="full">
+                    <label>Upload lampiran (bukti/foto — file_name)</label>
+                    <input type="file" name="lampiranFile" accept="image/*,.pdf" disabled="@(!canEdit)" />
+                    @if (!string.IsNullOrEmpty(Model.FileName))
+                    {
+                        <small>Saat ini: <a href="/uploads/kas/@Model.FileName" target="_blank">@Model.FileName</a></small>
+                    }
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn-ghost" href="/Admin/KasDetail">Batal</a>
+                @if (canEdit)
+                {
+                    <button class="btn-primary" type="submit">Simpan</button>
+                }
+            </div>
+        </form>
+    </div>
+</div>

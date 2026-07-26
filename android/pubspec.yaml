@@ -1,0 +1,35 @@
+name: al_riwaf
+description: Portal masjid + Bazar Online Al-RIWAF
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  dio: ^5.8.0+1
+  flutter_riverpod: ^2.6.1
+  go_router: ^15.1.2
+  shared_preferences: ^2.5.3
+  google_fonts: ^6.2.1
+  intl: ^0.20.2
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+  geolocator: ^14.0.1
+  cached_network_image: ^3.4.1
+  image_picker: ^1.1.2
+  share_plus: ^13.3.0
+  signalr_netcore: ^1.4.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/hero_masjid.png

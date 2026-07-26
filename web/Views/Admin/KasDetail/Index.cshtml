@@ -1,0 +1,71 @@
+@model List<AlRiwaf.Data.Entities.KasDetail>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Detail Kas";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+    var tipe = ViewBag.Tipe as string;
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Rincian Pemasukan & Pengeluaran</h2>
+        <div class="actions">
+            <a class="btn-ghost" href="/Keuangan/Detail" target="_blank">Lihat Publik</a>
+            @if (canEdit)
+            {
+                <a class="btn-secondary" href="/Admin/KasDetail/Create?tipe=Masuk">+ Pemasukan</a>
+                <a class="btn-primary" href="/Admin/KasDetail/Create?tipe=Keluar">+ Pengeluaran</a>
+            }
+        </div>
+    </div>
+    <div class="panel-body" style="padding-bottom:0">
+        <div class="actions" style="margin-bottom:1rem">
+            <a class="btn-ghost" href="/Admin/KasDetail">Semua</a>
+            <a class="btn-secondary" href="/Admin/KasDetail?tipe=Masuk">Kas Masuk</a>
+            <a class="btn-secondary" href="/Admin/KasDetail?tipe=Keluar">Pengeluaran</a>
+        </div>
+    </div>
+    <table class="data">
+        <thead>
+            <tr>
+                <th>Tipe</th>
+                <th>Nama</th>
+                <th>Tanggal</th>
+                <th>Total</th>
+                <th>Note</th>
+                <th>File</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td><span class="badge @(item.Tipe == "Masuk" ? "on" : "off")">@item.Tipe</span></td>
+                <td>@item.Nama</td>
+                <td>@item.Tanggal.ToString("dd/MM/yyyy")</td>
+                <td>Rp @item.Total.ToString("N0")</td>
+                <td>@(string.IsNullOrWhiteSpace(item.Note) ? "-" : (item.Note.Length > 40 ? item.Note[..40] + "..." : item.Note))</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.FileName))
+                    {
+                        <a href="/uploads/kas/@item.FileName" target="_blank">@item.FileName</a>
+                    }
+                    else { <text>-</text> }
+                </td>
+                <td><span class="badge @(item.IsPublished ? "on" : "off")">@(item.IsPublished ? "Publish" : "Draft")</span></td>
+                <td class="actions">
+                    <a class="btn-secondary" href="/Admin/KasDetail/Edit/@item.Id">@(canEdit ? "Edit" : "Lihat")</a>
+                    @if (canEdit)
+                    {
+                        <form method="post" action="/Admin/KasDetail/Delete/@item.Id" onsubmit="return confirm('Hapus data ini?');">
+                            @Html.AntiForgeryToken()
+                            <button class="btn-danger" type="submit">Hapus</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

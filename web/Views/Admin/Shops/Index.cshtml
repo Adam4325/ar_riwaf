@@ -1,0 +1,77 @@
+@model List<AlRiwaf.Web.Controllers.AdminShopsController.ShopListItem>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Bazar Toko";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+    var status = ViewBag.StatusFilter as string;
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Persetujuan Toko Bazar</h2>
+        <div class="actions">
+            <a class="btn-ghost @(string.IsNullOrEmpty(status) ? "active" : "")" href="/Admin/Shops">Semua</a>
+            <a class="btn-ghost @(status == "Pending" ? "active" : "")" href="/Admin/Shops?status=Pending">Pending</a>
+            <a class="btn-ghost @(status == "Approved" ? "active" : "")" href="/Admin/Shops?status=Approved">Approved</a>
+            <a class="btn-ghost @(status == "Rejected" ? "active" : "")" href="/Admin/Shops?status=Rejected">Rejected</a>
+        </div>
+    </div>
+    <div class="panel-body panel-body--table">
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Toko</th>
+                        <th>Pemilik</th>
+                        <th>Produk</th>
+                        <th>Status</th>
+                        <th>Diajukan</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">Belum ada pengajuan toko.</td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    var badge = item.Status switch
+                    {
+                        "Approved" => "on",
+                        "Rejected" => "off",
+                        _ => "edit"
+                    };
+                    <tr>
+                        <td>
+                            <strong>@item.NamaToko</strong>
+                            <div class="cell-sub">@(string.IsNullOrWhiteSpace(item.Alamat) ? "-" : item.Alamat)</div>
+                        </td>
+                        <td>
+                            @item.OwnerName
+                            <div class="cell-sub">@item.OwnerUsername · @item.OwnerPhone</div>
+                        </td>
+                        <td>@item.ProductCount</td>
+                        <td><span class="badge @badge">@item.Status</span></td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="actions">
+                            <a class="btn-secondary" href="/Admin/Shops/Detail/@item.Id">Detail</a>
+                            @if (canEdit && item.Status == "Pending")
+                            {
+                                <form method="post" action="/Admin/Shops/Approve/@item.Id">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn-primary" type="submit">Approve</button>
+                                </form>
+                                <form method="post" action="/Admin/Shops/Reject/@item.Id" onsubmit="return confirm('Tolak toko ini?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="catatanAdmin" value="Tidak memenuhi syarat." />
+                                    <button class="btn-danger" type="submit">Reject</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

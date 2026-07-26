@@ -1,0 +1,35 @@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Ringkasan konten portal masjid";
+}
+
+<div class="cards">
+    <div class="card"><span>Pengguna</span><strong>@ViewBag.UserCount</strong></div>
+    <div class="card"><span>Program Aktif</span><strong>@ViewBag.ProgramCount</strong></div>
+    <div class="card"><span>Menu</span><strong>@ViewBag.MenuCount</strong></div>
+    <div class="card"><span>Laporan Kas</span><strong>@ViewBag.KasCount</strong></div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Selamat datang</h2>
+        <a class="btn-primary" href="/display" target="_blank">Buka Mode TV</a>
+    </div>
+    <div class="panel-body">
+        <p style="margin:0;color:#5b6b62;line-height:1.6">
+            Kelola halaman depan secara dinamis: pengaturan situs, hero, program, laporan kas, rekening donasi, menu, dan pengguna.
+            Mode TV menampilkan jam besar + jadwal shalat realtime dan bunyi adzan saat masuk waktu.
+            @if (ViewBag.Setting != null)
+            {
+                <br /><br />
+                <strong>@ViewBag.Setting.NamaMasjid</strong>
+                <span> - @ViewBag.Setting.Tagline</span>
+            }
+        </p>
+        <div class="form-actions" style="margin-top:1rem">
+            <a class="btn-secondary" href="/display" target="_blank">Display TV /display</a>
+            <a class="btn-ghost" href="/#jadwal" target="_blank">Lihat Jadwal di Beranda</a>
+        </div>
+    </div>
+</div>

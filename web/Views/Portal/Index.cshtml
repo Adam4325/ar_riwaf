@@ -1,0 +1,80 @@
+@model AlRiwaf.Web.Models.PortalListViewModel
+@{
+    Layout = "~/Views/Shared/_PortalLayout.cshtml";
+    ViewData["Title"] = "Portal Berita";
+    ViewBag.Setting = Model.Setting;
+    ViewBag.PublicMenus = Model.PublicMenus;
+}
+
+<div class="mb-10">
+    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Portal</span>
+    <h1 class="text-3xl font-bold text-slate-900 mt-3">Berita & Informasi</h1>
+    <p class="text-slate-500 text-sm mt-2">Kabar terbaru seputar kegiatan dan pengumuman masjid.</p>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="bg-white border border-slate-100 rounded-2xl p-10 text-center text-slate-500">
+        Belum ada berita dipublikasikan.
+    </div>
+}
+else
+{
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach (var item in Model.Items)
+        {
+            <article class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
+                @if (!string.IsNullOrEmpty(item.GambarFile))
+                {
+                    <a href="/Portal/@item.Id" class="block aspect-[16/9] bg-slate-100 overflow-hidden">
+                        <img src="/uploads/berita/@item.GambarFile" alt="@item.Judul" class="w-full h-full object-cover" />
+                    </a>
+                }
+                else
+                {
+                    <a href="/Portal/@item.Id" class="block aspect-[16/9] bg-gradient-to-br from-emerald-800 to-emerald-950"></a>
+                }
+                <div class="p-5 flex flex-col flex-1">
+                    <time class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
+                        @item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy · HH:mm")
+                    </time>
+                    <h2 class="text-lg font-bold text-slate-900 mt-2 mb-2 leading-snug">
+                        <a href="/Portal/@item.Id" class="hover:text-emerald-700 transition">@item.Judul</a>
+                    </h2>
+                    <p class="text-sm text-slate-500 leading-relaxed flex-1">
+                        @(string.IsNullOrWhiteSpace(item.Ringkasan)
+                            ? (item.Isi.Length > 140 ? item.Isi[..140] + "..." : item.Isi)
+                            : item.Ringkasan)
+                    </p>
+                    <a href="/Portal/@item.Id" class="inline-flex mt-4 text-sm font-semibold text-emerald-700 hover:text-emerald-900">Baca selengkapnya →</a>
+                </div>
+            </article>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
+            @if (Model.Page > 1)
+            {
+                <a href="/Portal?page=@(Model.Page - 1)" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-emerald-300">Sebelumnya</a>
+            }
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                if (p == Model.Page)
+                {
+                    <span class="px-3 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold">@p</span>
+                }
+                else
+                {
+                    <a href="/Portal?page=@p" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-emerald-300">@p</a>
+                }
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a href="/Portal?page=@(Model.Page + 1)" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-emerald-300">Berikutnya</a>
+            }
+        </nav>
+        <p class="text-center text-xs text-slate-400 mt-3">Halaman @Model.Page dari @Model.TotalPages · @Model.TotalItems berita</p>
+    }
+}

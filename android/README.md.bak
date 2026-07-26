@@ -1,0 +1,18 @@
+﻿# Al-RIWAF Android (Flutter)
+
+Placeholder untuk aplikasi Flutter. Fase ini belum diimplementasikan.
+
+## Rencana integrasi
+
+- Base URL API: `http://localhost:5046` (dev) / production URL
+- Auth: `POST /api/auth/login` → JWT Bearer
+- Konten landing: `GET /api/public/home`
+- Endpoint lain: `/api/programs`, `/api/menus`, `/api/laporankas`, dll.
+
+## Setup nanti
+
+```bash
+flutter create .
+flutter pub get
+flutter run
+```

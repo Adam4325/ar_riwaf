@@ -1,0 +1,37 @@
+@model List<AlRiwaf.Data.Entities.LaporanKas>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Laporan Kas";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Laporan Kas</h2>
+        @if (canEdit) { <a class="btn-primary" href="/Admin/LaporanKas/Create">Tambah</a> }
+    </div>
+    <table class="data">
+        <thead><tr><th>Periode</th><th>Masuk</th><th>Keluar</th><th>Saldo</th><th>Publish</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.PeriodeBulan/@item.PeriodeTahun</td>
+                <td>Rp @item.TotalMasuk.ToString("N0")</td>
+                <td>Rp @item.TotalKeluar.ToString("N0")</td>
+                <td>Rp @item.Saldo.ToString("N0")</td>
+                <td><span class="badge @(item.IsPublished ? "on" : "off")">@(item.IsPublished ? "Ya" : "Tidak")</span></td>
+                <td class="actions">
+                    <a class="btn-secondary" href="/Admin/LaporanKas/Edit/@item.Id">@(canEdit ? "Edit" : "Lihat")</a>
+                    @if (canEdit)
+                    {
+                        <form method="post" action="/Admin/LaporanKas/Delete/@item.Id" onsubmit="return confirm('Hapus?');">
+                            @Html.AntiForgeryToken()
+                            <button class="btn-danger" type="submit">Hapus</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,85 @@
+@using AlRiwaf.Data
+@using AlRiwaf.Data.Entities
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext Db
+@{
+    var canEdit = string.Equals(User.FindFirst("level_akses")?.Value, "Edit", StringComparison.OrdinalIgnoreCase);
+    var adminMenus = Db.Menus.AsNoTracking()
+        .Where(m => m.IsActive && m.Tipe == MenuTypes.Admin)
+        .OrderBy(m => m.Urutan)
+        .ToList();
+    var setting = Db.SiteSettings.AsNoTracking().FirstOrDefault();
+    var brand = setting?.NamaMasjid ?? "Al-RIWAF";
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Admin @brand</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark">A</div>
+            <div>
+                <strong>@brand</strong>
+                <span>Admin Panel</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            @foreach (var menu in adminMenus)
+            {
+                var path = Context.Request.Path.Value ?? "";
+                var url = menu.Url.TrimEnd('/');
+                var active = url.Equals("/Admin", StringComparison.OrdinalIgnoreCase)
+                    ? path.Equals("/Admin", StringComparison.OrdinalIgnoreCase)
+                      || path.Equals("/Admin/Index", StringComparison.OrdinalIgnoreCase)
+                      || path.Equals("/Admin/", StringComparison.OrdinalIgnoreCase)
+                    : path.StartsWith(url, StringComparison.OrdinalIgnoreCase);
+                <a href="@menu.Url" class="nav-item @(active ? "active" : "")">@menu.Judul</a>
+            }
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <strong>@User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value</strong>
+                <span>Level: @(canEdit ? "Edit" : "View")</span>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-logout">Keluar</button>
+            </form>
+        </div>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-top">
+            <div>
+                <h1>@ViewData["Title"]</h1>
+                @if (ViewData["Subtitle"] != null)
+                {
+                    <p>@ViewData["Subtitle"]</p>
+                }
+            </div>
+            <a href="/" class="btn-ghost" target="_blank">Lihat Situs</a>
+        </header>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert success">@TempData["Success"]</div>
+        }
+        @if (!canEdit)
+        {
+            <div class="alert info">Mode View — Anda hanya dapat melihat data.</div>
+        }
+
+        <section class="admin-content @(ViewBag.PlaybackFull == true ? "admin-content-playback" : null)">
+            @RenderBody()
+        </section>
+    </main>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,36 @@
+@model List<AlRiwaf.Data.Entities.RekeningDonasi>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Rekening Donasi";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Rekening</h2>
+        @if (canEdit) { <a class="btn-primary" href="/Admin/Rekening/Create">Tambah</a> }
+    </div>
+    <table class="data">
+        <thead><tr><th>Bank</th><th>No Rekening</th><th>Atas Nama</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.NamaBank</td>
+                <td>@item.NoRekening</td>
+                <td>@item.AtasNama</td>
+                <td><span class="badge @(item.IsActive ? "on" : "off")">@(item.IsActive ? "Aktif" : "Nonaktif")</span></td>
+                <td class="actions">
+                    <a class="btn-secondary" href="/Admin/Rekening/Edit/@item.Id">@(canEdit ? "Edit" : "Lihat")</a>
+                    @if (canEdit)
+                    {
+                        <form method="post" action="/Admin/Rekening/Delete/@item.Id" onsubmit="return confirm('Hapus?');">
+                            @Html.AntiForgeryToken()
+                            <button class="btn-danger" type="submit">Hapus</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,39 @@
+@model AlRiwaf.Web.Models.LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login Admin · Al-RIWAF</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="login-page">
+    <div class="login-card">
+        <h1>Admin Portal</h1>
+        <p>Masuk untuk mengelola konten halaman depan.</p>
+        <form asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="error"></div>
+            <div class="field">
+                <label asp-for="Username">Username</label>
+                <input asp-for="Username" autocomplete="username" />
+            </div>
+            <div class="field">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" autocomplete="current-password" />
+            </div>
+            <div class="field checkbox">
+                <input asp-for="RememberMe" />
+                <label asp-for="RememberMe">Ingat saya</label>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%">Masuk</button>
+        </form>
+        <p style="margin-top:1.25rem;font-size:.8rem;color:#5b6b62">Default: admin / Admin@123</p>
+    </div>
+</body>
+</html>

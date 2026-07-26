@@ -1,0 +1,205 @@
+:root {
+    --bg: #06281d;
+    --panel: rgba(255,255,255,.06);
+    --line: rgba(255,255,255,.12);
+    --text: #f3fff8;
+    --muted: #9ec9b4;
+    --amber: #f0c14b;
+    --emerald: #1f8f66;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body.tv-body {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 15% 10%, rgba(240,193,75,.12), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(31,143,102,.25), transparent 40%),
+        linear-gradient(160deg, #041c14, var(--bg) 45%, #0a3d2c);
+    overflow: hidden;
+}
+.font-arabic { font-family: "Amiri", serif; }
+
+.boot-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: center;
+    background: rgba(2, 16, 12, .88);
+    backdrop-filter: blur(8px);
+}
+.boot-overlay.hidden { display: none; }
+.boot-card {
+    width: min(480px, calc(100% - 2rem));
+    text-align: center;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 2rem;
+}
+.boot-card h1 { margin: 0 0 .4rem; font-size: 1.8rem; }
+.boot-card p { margin: 0 0 1.5rem; color: var(--muted); }
+.boot-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+    padding: .95rem 1rem;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    background: var(--amber);
+    color: #1a1400;
+    margin-bottom: .6rem;
+}
+.boot-btn.ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text);
+}
+.boot-link { color: var(--muted); font-size: .85rem; text-decoration: none; }
+
+.tv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 2rem;
+}
+.brand { font-size: 1.4rem; font-weight: 800; letter-spacing: .02em; }
+.tag { color: var(--muted); font-size: .9rem; margin-top: .2rem; }
+.header-actions { display: flex; gap: .5rem; }
+.chip {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 999px;
+    padding: .55rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.chip.on { background: var(--emerald); border-color: transparent; }
+.chip-close {
+    background: rgba(220, 38, 38, .22);
+    border-color: rgba(248, 113, 113, .45);
+    color: #fecaca;
+}
+.chip-close:hover {
+    background: rgba(220, 38, 38, .4);
+    color: #fff;
+}
+
+.tv-main {
+    height: calc(100vh - 88px);
+    display: grid;
+    grid-template-rows: 1.1fr 1fr;
+    gap: 1.25rem;
+    padding: 0 2rem 1.5rem;
+}
+.clock-panel {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+}
+.clock {
+    font-size: clamp(4rem, 12vw, 8.5rem);
+    font-weight: 800;
+    letter-spacing: .04em;
+    line-height: 1;
+}
+.date { margin-top: .8rem; color: var(--muted); font-size: clamp(1rem, 2vw, 1.35rem); }
+.next-line {
+    margin-top: 1.1rem;
+    color: var(--amber);
+    font-size: clamp(1.2rem, 2.8vw, 2rem);
+    font-weight: 700;
+}
+
+.prayer-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+}
+.tv-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: .6rem;
+    transition: .25s ease;
+}
+.tv-card span {
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: clamp(.8rem, 1.4vw, 1rem);
+    color: var(--muted);
+    font-weight: 700;
+}
+.tv-card strong {
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    font-weight: 800;
+}
+.tv-card.next {
+    background: #0b3d2e;
+    border-color: rgba(240,193,75,.45);
+    box-shadow: 0 0 0 2px rgba(240,193,75,.25);
+}
+.tv-card.next span { color: var(--amber); }
+.tv-card.now {
+    background: var(--amber);
+    color: #1a1400;
+    border-color: transparent;
+}
+.tv-card.now span, .tv-card.now strong { color: #1a1400; }
+
+.adzan-overlay {
+    position: fixed; inset: 0; z-index: 40;
+    display: grid; place-content: center; text-align: center;
+    background: rgba(4, 28, 20, .92);
+    animation: pulseIn .4s ease;
+}
+.adzan-overlay.hidden { display: none; }
+.adzan-arabic { font-size: clamp(3rem, 10vw, 7rem); color: var(--amber); }
+.adzan-title { font-size: clamp(2rem, 6vw, 4.5rem); font-weight: 800; margin-top: .5rem; }
+.adzan-sub { color: var(--muted); font-size: clamp(1rem, 2vw, 1.5rem); margin-top: .6rem; }
+.iqamah-count {
+    margin-top: 1.25rem;
+    font-family: "Orbitron", monospace;
+    font-weight: 800;
+    font-size: clamp(4.5rem, 16vw, 9rem);
+    letter-spacing: .12em;
+    line-height: 1;
+    color: #ff1f1f;
+    text-shadow:
+        0 0 12px rgba(255, 31, 31, .55),
+        0 0 28px rgba(255, 31, 31, .25);
+    font-variant-numeric: tabular-nums;
+}
+.iqamah-count.iqamah-now {
+    color: #ffd400;
+    text-shadow:
+        0 0 12px rgba(255, 212, 0, .55),
+        0 0 28px rgba(255, 212, 0, .25);
+}
+.iqamah-label {
+    margin-top: .75rem;
+    color: #fca5a5;
+    font-size: clamp(.95rem, 2vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+@keyframes pulseIn {
+    from { opacity: 0; transform: scale(.98); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 900px) {
+    .prayer-grid { grid-template-columns: repeat(2, 1fr); }
+    .tv-main { height: auto; min-height: calc(100vh - 88px); overflow: auto; }
+    body.tv-body { overflow: auto; }
+}

@@ -1,0 +1,53 @@
+@model List<AlRiwaf.Data.Entities.Berita>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Portal Berita";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Daftar Berita</h2>
+        <div class="actions">
+            <a class="btn-ghost" href="/Portal" target="_blank">Lihat Portal</a>
+            @if (canEdit) { <a class="btn-primary" href="/Admin/Berita/Create">Tambah</a> }
+        </div>
+    </div>
+    <table class="data">
+        <thead>
+            <tr>
+                <th>Judul</th>
+                <th>Tanggal</th>
+                <th>Status</th>
+                <th>Gambar</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    <strong>@item.Judul</strong>
+                    @if (!string.IsNullOrWhiteSpace(item.Ringkasan))
+                    {
+                        <div style="color:#5b6b62;font-size:.82rem;margin-top:.25rem">@(item.Ringkasan.Length > 90 ? item.Ringkasan[..90] + "..." : item.Ringkasan)</div>
+                    }
+                </td>
+                <td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td><span class="badge @(item.IsPublished ? "on" : "off")">@(item.IsPublished ? "Publish" : "Draft")</span></td>
+                <td>@(item.GambarFile ?? "-")</td>
+                <td class="actions">
+                    <a class="btn-secondary" href="/Admin/Berita/Edit/@item.Id">@(canEdit ? "Edit" : "Lihat")</a>
+                    @if (canEdit)
+                    {
+                        <form method="post" action="/Admin/Berita/Delete/@item.Id" onsubmit="return confirm('Hapus berita ini?');">
+                            @Html.AntiForgeryToken()
+                            <button class="btn-danger" type="submit">Hapus</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

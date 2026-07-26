@@ -1,0 +1,29 @@
+@model AlRiwaf.Data.Entities.ProgramItem
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Id > 0 ? "Edit Program" : "Tambah Program";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+<div class="panel"><div class="panel-body">
+<form method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div class="form-grid">
+        <div><label>Kategori</label><input asp-for="Kategori" readonly="@(!canEdit)" /></div>
+        <div><label>Urutan</label><input asp-for="Urutan" readonly="@(!canEdit)" /></div>
+        <div class="full"><label>Judul</label><input asp-for="Judul" readonly="@(!canEdit)" /></div>
+        <div class="full"><label>Deskripsi</label><textarea asp-for="Deskripsi" readonly="@(!canEdit)"></textarea></div>
+        <div><label>Jadwal</label><input asp-for="Jadwal" readonly="@(!canEdit)" /></div>
+        <div><label>Lokasi</label><input asp-for="Lokasi" readonly="@(!canEdit)" /></div>
+        <div>
+            <label>Icon (file_name)</label>
+            <input type="file" name="iconFile" accept="image/*" disabled="@(!canEdit)" />
+            @if (!string.IsNullOrEmpty(Model.IconFile)) { <small>Saat ini: @Model.IconFile</small> }
+        </div>
+        <div><label><input asp-for="IsActive" disabled="@(!canEdit)" /> Aktif</label></div>
+    </div>
+    <div class="form-actions">
+        <a class="btn-ghost" href="/Admin/Programs">Batal</a>
+        @if (canEdit) { <button class="btn-primary" type="submit">Simpan</button> }
+    </div>
+</form>
+</div></div>

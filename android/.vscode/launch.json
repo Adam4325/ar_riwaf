@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "al_riwaf (Android, no Impeller)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--no-enable-impeller"]
+    },
+    {
+      "name": "al_riwaf (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome"
+    },
+    {
+      "name": "al_riwaf smoke (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_smoke.dart",
+      "args": ["--no-enable-impeller"]
+    }
+  ]
+}

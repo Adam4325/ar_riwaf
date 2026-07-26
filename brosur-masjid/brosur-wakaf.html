@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Brosur Wakaf Masjid Jami Royyuf Wa Maladz Al-Khor'an</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700;800&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  @page { size: 150cm 100cm; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 150cm;
+    height: 100cm;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+  }
+
+  .banner {
+    width: 150cm;
+    height: 100cm;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(212,175,55,.20) 0%, rgba(212,175,55,0) 45%),
+      radial-gradient(ellipse at 95% 100%, rgba(212,175,55,.16) 0%, rgba(212,175,55,0) 40%),
+      linear-gradient(160deg, #0b3d2e 0%, #10513c 45%, #082e23 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ====== BINGKAI ====== */
+  .border-frame {
+    position: absolute;
+    top: 1.5cm; left: 1.5cm; right: 1.5cm; bottom: 1.5cm;
+    border: 0.20cm solid #d4af37;
+    border-radius: 1.2cm;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .border-frame::after {
+    content: '';
+    position: absolute;
+    top: 0.4cm; left: 0.4cm; right: 0.4cm; bottom: 0.4cm;
+    border: 0.06cm solid rgba(212,175,55,.5);
+    border-radius: 0.9cm;
+  }
+  .corner {
+    position: absolute;
+    width: 7cm; height: 7cm;
+    z-index: 7;
+    color: #e8cf7a;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner.tl { top: 0.7cm; left: 0.7cm; }
+  .corner.tr { top: 0.7cm; right: 0.7cm; transform: scaleX(-1); }
+  .corner.bl { bottom: 0.7cm; left: 0.7cm; transform: scaleY(-1); }
+  .corner.br { bottom: 0.7cm; right: 0.7cm; transform: scale(-1,-1); }
+
+  /* ====== HEADER ====== */
+  .header {
+    text-align: center;
+    padding: 2.7cm 6cm 0.8cm 6cm;
+    position: relative;
+    z-index: 2;
+  }
+  .bismillah {
+    font-family: 'Amiri', serif;
+    font-size: 2.7cm;
+    color: #e8cf7a;
+    margin-bottom: 0.45cm;
+  }
+  .title-small {
+    font-size: 1.7cm;
+    font-weight: 600;
+    letter-spacing: 0.45cm;
+    color: #e8cf7a;
+    text-transform: uppercase;
+    margin-bottom: 0.5cm;
+  }
+  .title-small::before, .title-small::after {
+    content: ' \2726 ';
+    color: #d4af37;
+  }
+  .title-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 5.1cm;
+    font-weight: 800;
+    line-height: 1.05;
+    color: #ffffff;
+    text-shadow: 0 0.14cm 0.55cm rgba(0,0,0,.5);
+    margin-bottom: 0.6cm;
+  }
+  .title-big .gold {
+    background: linear-gradient(180deg, #f8e7a8 15%, #d4af37 70%, #b8912a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .mosque-name {
+    display: inline-block;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5cm;
+    font-weight: 700;
+    color: #0b3d2e;
+    background: linear-gradient(180deg, #f6e096 0%, #d4af37 100%);
+    padding: 0.55cm 3.4cm;
+    border-radius: 2.5cm;
+    box-shadow: 0 0.25cm 0.9cm rgba(0,0,0,.4);
+  }
+
+  /* ====== ISI ====== */
+  .content {
+    flex: 1;
+    display: flex;
+    gap: 2.8cm;
+    padding: 1.7cm 5.5cm 1.2cm 5.5cm;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* --- KIRI: FOTO + HADITS --- */
+  .left {
+    width: 50cm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5cm;
+  }
+  .photo-frame {
+    border: 0.35cm solid #d4af37;
+    border-radius: 1.4cm;
+    overflow: hidden;
+    box-shadow: 0 0.45cm 1.5cm rgba(0,0,0,.5);
+    background: #fff;
+    position: relative;
+  }
+  .photo-frame img {
+    display: block;
+    width: 100%;
+    height: 31.5cm;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .photo-caption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: linear-gradient(0deg, rgba(8,40,30,.88) 0%, rgba(8,40,30,0) 100%);
+    color: #f6e6b2;
+    font-size: 1.45cm;
+    font-weight: 600;
+    text-align: center;
+    padding: 2.2cm 1cm 0.8cm 1cm;
+  }
+  .hadith {
+    background: rgba(255,255,255,.09);
+    border: 0.06cm solid rgba(212,175,55,.65);
+    border-radius: 1.1cm;
+    padding: 1.1cm 1.9cm;
+    text-align: center;
+  }
+  .hadith .q {
+    font-size: 1.5cm;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.45;
+    color: #f5ecd0;
+  }
+  .hadith .s {
+    font-size: 1.4cm;
+    font-weight: 700;
+    color: #e8cf7a;
+    margin-top: 0.55cm;
+  }
+
+  /* --- KANAN: PROGRAM --- */
+  .right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5cm;
+  }
+  .invite {
+    font-size: 2.05cm;
+    line-height: 1.45;
+    text-align: center;
+    color: #fdf8e7;
+    font-weight: 500;
+  }
+  .invite b { color: #f0d068; font-weight: 700; }
+
+  .program {
+    background: linear-gradient(180deg, #ffffff 0%, #f6f3ea 100%);
+    color: #123f30;
+    border-radius: 1.3cm;
+    padding: 1.8cm 2.3cm;
+    box-shadow: 0 0.35cm 1.1cm rgba(0,0,0,.38);
+    display: flex;
+    align-items: center;
+    gap: 2.2cm;
+    border-left: 0.5cm solid #d4af37;
+  }
+  .prog-icon {
+    flex-shrink: 0;
+    width: 8.5cm; height: 8.5cm;
+    border-radius: 1.6cm;
+    background: linear-gradient(160deg, #0e4a37 0%, #17654c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 0 0.14cm rgba(212,175,55,.8), 0 0.2cm 0.7cm rgba(0,0,0,.25);
+  }
+  .prog-icon svg { width: 5.6cm; height: 5.6cm; }
+  .prog-body { flex: 1; }
+  .prog-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.3cm;
+    font-weight: 700;
+    color: #0b3d2e;
+    margin-bottom: 0.55cm;
+  }
+  .prog-body p {
+    font-size: 1.6cm;
+    line-height: 1.45;
+    font-weight: 400;
+    color: #2c4a3d;
+  }
+  .prog-body p b { color: #123f30; font-weight: 700; }
+  .prog-amount {
+    display: inline-block;
+    margin-top: 0.7cm;
+    background: linear-gradient(180deg, #0e4a37, #0b3d2e);
+    color: #f6e096;
+    font-size: 1.95cm;
+    font-weight: 700;
+    padding: 0.45cm 1.8cm;
+    border-radius: 2cm;
+  }
+
+  /* ====== FOOTER: QRIS + REKENING + KONTAK ====== */
+  .footer {
+    display: flex;
+    align-items: stretch;
+    gap: 2.2cm;
+    padding: 0.4cm 5.5cm 1.2cm 5.5cm;
+    position: relative;
+    z-index: 2;
+  }
+  .qris-card {
+    background: #ffffff;
+    border-radius: 1.3cm;
+    padding: 1.2cm 1.8cm;
+    display: flex;
+    align-items: center;
+    gap: 1.8cm;
+    box-shadow: 0 0.35cm 1.1cm rgba(0,0,0,.38);
+  }
+  .qris-box {
+    width: 11.5cm; height: 11.5cm;
+    border: 0.12cm solid #d4af37;
+    border-radius: 0.7cm;
+    overflow: hidden;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+  .qris-box img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .qris-info { text-align: center; }
+  .qris-logo {
+    font-size: 2.6cm;
+    font-weight: 800;
+    color: #b3261e;
+    letter-spacing: 0.12cm;
+  }
+  .qris-info .t {
+    font-size: 1.35cm;
+    font-weight: 600;
+    color: #123f30;
+    margin-top: 0.35cm;
+    line-height: 1.35;
+  }
+  .qris-info .merchant {
+    font-size: 1.15cm;
+    font-weight: 700;
+    color: #0b3d2e;
+    margin-top: 0.45cm;
+  }
+
+  .info-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2cm;
+  }
+  .box {
+    flex: 1;
+    background: linear-gradient(180deg, #f6e096 0%, #ddb94a 100%);
+    color: #0b3d2e;
+    border-radius: 1.3cm;
+    padding: 0.9cm 2.3cm;
+    display: flex;
+    align-items: center;
+    gap: 1.8cm;
+    box-shadow: 0 0.3cm 1cm rgba(0,0,0,.38);
+  }
+  .box .bicon {
+    flex-shrink: 0;
+    width: 4.8cm; height: 4.8cm;
+    border-radius: 50%;
+    background: #0b3d2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .box .bicon svg { width: 3.3cm; height: 3.3cm; }
+  .box .label {
+    font-size: 1.4cm;
+    font-weight: 700;
+    letter-spacing: 0.1cm;
+    text-transform: uppercase;
+  }
+  .box .value {
+    font-size: 2.5cm;
+    font-weight: 800;
+    margin-top: 0.15cm;
+    letter-spacing: 0.08cm;
+  }
+  .box .sub { font-size: 1.4cm; font-weight: 500; margin-top: 0.1cm; }
+
+  .doa {
+    text-align: center;
+    font-size: 1.6cm;
+    font-style: italic;
+    font-weight: 500;
+    color: #e8cf7a;
+    padding-bottom: 2.7cm;
+    position: relative;
+    z-index: 2;
+  }
+
+  .deco {
+    position: absolute;
+    z-index: 1;
+    color: rgba(212,175,55,.08);
+  }
+  .deco svg { width: 34cm; height: 34cm; }
+  .deco.d1 { top: 3cm; left: 4cm; }
+  .deco.d2 { bottom: 2cm; right: 5cm; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="border-frame"></div>
+
+  <!-- Ornamen sudut -->
+  <div class="corner tl"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 60 V20 Q8 8 20 8 H60"/><path d="M18 55 V26 Q18 18 26 18 H55"/><circle cx="30" cy="30" r="4" fill="currentColor" stroke="none"/></svg></div>
+  <div class="corner tr"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 60 V20 Q8 8 20 8 H60"/><path d="M18 55 V26 Q18 18 26 18 H55"/><circle cx="30" cy="30" r="4" fill="currentColor" stroke="none"/></svg></div>
+  <div class="corner bl"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 60 V20 Q8 8 20 8 H60"/><path d="M18 55 V26 Q18 18 26 18 H55"/><circle cx="30" cy="30" r="4" fill="currentColor" stroke="none"/></svg></div>
+  <div class="corner br"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 60 V20 Q8 8 20 8 H60"/><path d="M18 55 V26 Q18 18 26 18 H55"/><circle cx="30" cy="30" r="4" fill="currentColor" stroke="none"/></svg></div>
+
+  <!-- Kubah dekoratif latar -->
+  <div class="deco d1"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 5 C50 15 25 25 25 55 L75 55 C75 25 50 15 50 5 Z M20 60 H80 V70 H20 Z M25 75 H75 V95 H25 Z"/></svg></div>
+  <div class="deco d2"><svg viewBox="0 0 100 100" fill="currentColor"><path d="M63 15 A35 35 0 1 0 63 85 A28 28 0 1 1 63 15 Z"/><path d="M72 40 L76 50 L86 50 L78 57 L81 67 L72 61 L63 67 L66 57 L58 50 L68 50 Z"/></svg></div>
+
+  <div class="header">
+    <div class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+    <div class="title-small">Mari Beramal Jariyah</div>
+    <div class="title-big">WAKAF <span class="gold">PEMBANGUNAN MASJID</span></div>
+    <div class="mosque-name">Masjid Jami Royyuf Wa Maladz Al-Khor'an</div>
+  </div>
+
+  <div class="content">
+    <div class="left">
+      <div class="photo-frame">
+        <img src="masjid.png" alt="Masjid Jami Royyuf Wa Maladz Al-Khor'an">
+        <div class="photo-caption">Masjid Jami Royyuf Wa Maladz Al-Khor'an</div>
+      </div>
+      <div class="hadith">
+        <div class="q">&ldquo;Apabila manusia meninggal dunia, terputuslah amalnya kecuali tiga perkara: sedekah jariyah, ilmu yang bermanfaat, dan anak shalih yang mendoakannya.&rdquo;</div>
+        <div class="s">&mdash; HR. Muslim &mdash;</div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="invite">
+        Kami mengajak Bapak/Ibu, Saudara/i yang memiliki kelapangan rezeki untuk
+        <b>berwakaf demi penyelesaian pembangunan masjid:</b>
+      </div>
+
+      <div class="program">
+        <div class="prog-icon">
+          <!-- ikon keramik -->
+          <svg viewBox="0 0 100 100" fill="none" stroke="#f0d068" stroke-width="4.5" stroke-linejoin="round">
+            <rect x="10" y="10" width="36" height="36" rx="4"/>
+            <rect x="54" y="10" width="36" height="36" rx="4"/>
+            <rect x="10" y="54" width="36" height="36" rx="4"/>
+            <rect x="54" y="54" width="36" height="36" rx="4"/>
+            <path d="M28 18 L18 28 M38 20 L20 38" stroke-width="3" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="prog-body">
+          <h3>Pengkeramikan Halaman Depan Masjid</h3>
+          <p>Agar halaman masjid lebih <b>bersih, rapi, dan nyaman</b> untuk seluruh jamaah.</p>
+          <div class="prog-amount">Kebutuhan Dana: Rp16.202.000</div>
+        </div>
+      </div>
+
+      <div class="program">
+        <div class="prog-icon">
+          <!-- ikon turab / dinding penahan -->
+          <svg viewBox="0 0 100 100" fill="none" stroke="#f0d068" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 90 H88"/>
+            <rect x="14" y="70" width="22" height="14" rx="2"/>
+            <rect x="40" y="70" width="22" height="14" rx="2"/>
+            <rect x="27" y="52" width="22" height="14" rx="2"/>
+            <rect x="14" y="34" width="22" height="14" rx="2"/>
+            <path d="M62 60 Q74 48 70 30 M70 44 L70 30 L57 36" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="prog-body">
+          <h3>Turab / Penahan Pondasi Sisi Kanan</h3>
+          <p>Pembangunan tembok penahan tanah pada pondasi bagian kanan masjid agar <b>tidak terjadi longsor</b> yang membahayakan bangunan masjid.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="qris-card">
+      <div class="qris-box">
+        <img src="qris.png" alt="QRIS Masjid Jami Royyuf Maladz">
+      </div>
+      <div class="qris-info">
+        <div class="qris-logo">QRIS</div>
+        <div class="t">Scan untuk<br>berwakaf dengan<br>mudah &amp; cepat</div>
+        <div class="merchant">MASJID JAMI ROYYUF MALADZ</div>
+      </div>
+    </div>
+
+    <div class="info-col">
+      <div class="box">
+        <div class="bicon">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#f6e096" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M50 10 L90 32 H10 Z"/>
+            <path d="M18 40 V72 M38 40 V72 M62 40 V72 M82 40 V72"/>
+            <path d="M10 80 H90 M14 90 H86"/>
+          </svg>
+        </div>
+        <div>
+          <div class="label">Rekening Wakaf &mdash; Bank BSI</div>
+          <div class="value">7329965311</div>
+          <div class="sub">a.n. Masjid Jami Royyuf Wa Maladz Al-Khor'an</div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="bicon">
+          <svg viewBox="0 0 100 100" fill="none" stroke="#f6e096" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M30 12 h20 a8 8 0 0 1 8 8 c0 8 -4 14 -10 20 c8 14 18 24 32 32 c6 -6 12 -10 20 -10 a8 8 0 0 1 8 8 v20" transform="scale(0.72) translate(8,8)"/>
+            <path d="M25 15 C25 15 15 25 20 42 C28 66 44 80 62 86 C74 90 84 82 84 74 C84 68 78 64 72 64 C66 64 62 68 58 72 C48 66 38 56 32 46 C38 42 42 36 42 30 C42 22 34 15 25 15 Z" fill="#f6e096" stroke="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="label">Informasi &amp; Konfirmasi</div>
+          <div class="value">+62 838-9896-8953</div>
+          <div class="sub">Ketua DKM &mdash; Bpk. Suhendar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doa">
+    Semoga setiap rupiah yang diwakafkan menjadi amal jariyah yang terus mengalir pahalanya. Aamiin Yaa Rabbal 'Alamiin.
+  </div>
+</div>
+</body>
+</html>

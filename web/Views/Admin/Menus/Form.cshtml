@@ -1,0 +1,30 @@
+@model AlRiwaf.Data.Entities.Menu
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Id > 0 ? "Edit Menu" : "Tambah Menu";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+<div class="panel"><div class="panel-body">
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div class="form-grid">
+        <div><label>Judul</label><input asp-for="Judul" readonly="@(!canEdit)" /></div>
+        <div><label>URL</label><input asp-for="Url" readonly="@(!canEdit)" /></div>
+        <div>
+            <label>Tipe</label>
+            <select asp-for="Tipe" disabled="@(!canEdit)">
+                <option value="public">public</option>
+                <option value="admin">admin</option>
+            </select>
+        </div>
+        <div><label>Urutan</label><input asp-for="Urutan" readonly="@(!canEdit)" /></div>
+        <div><label>Icon</label><input asp-for="Icon" readonly="@(!canEdit)" /></div>
+        <div><label>Parent Id</label><input asp-for="ParentId" readonly="@(!canEdit)" /></div>
+        <div><label><input asp-for="IsActive" disabled="@(!canEdit)" /> Aktif</label></div>
+    </div>
+    <div class="form-actions">
+        <a class="btn-ghost" href="/Admin/Menus">Batal</a>
+        @if (canEdit) { <button class="btn-primary" type="submit">Simpan</button> }
+    </div>
+</form>
+</div></div>

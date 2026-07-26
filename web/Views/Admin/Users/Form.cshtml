@@ -1,0 +1,29 @@
+@model AlRiwaf.Web.Models.UserFormViewModel
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Id > 0 ? "Edit Pengguna" : "Tambah Pengguna";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+<div class="panel"><div class="panel-body">
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="alert info"></div>
+    <div class="form-grid">
+        <div><label>Username</label><input asp-for="Username" readonly="@(!canEdit)" /></div>
+        <div><label>Password @(Model.Id > 0 ? "(kosongkan jika tidak diganti)" : "")</label><input asp-for="Password" readonly="@(!canEdit)" /></div>
+        <div class="full"><label>Nama Lengkap</label><input asp-for="NamaLengkap" readonly="@(!canEdit)" /></div>
+        <div>
+            <label>Level Akses</label>
+            <select asp-for="LevelAkses" disabled="@(!canEdit)">
+                <option value="Edit">Edit</option>
+                <option value="View">View</option>
+            </select>
+        </div>
+        <div><label><input asp-for="IsActive" disabled="@(!canEdit)" /> Aktif</label></div>
+    </div>
+    <div class="form-actions">
+        <a class="btn-ghost" href="/Admin/Users">Batal</a>
+        @if (canEdit) { <button class="btn-primary" type="submit">Simpan</button> }
+    </div>
+</form>
+</div></div>

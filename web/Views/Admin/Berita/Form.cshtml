@@ -1,0 +1,45 @@
+@model AlRiwaf.Data.Entities.Berita
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Id > 0 ? "Edit Berita" : "Tambah Berita";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+<div class="panel">
+    <div class="panel-body">
+        <form method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div class="full">
+                    <label>Judul</label>
+                    <input asp-for="Judul" readonly="@(!canEdit)" />
+                </div>
+                <div class="full">
+                    <label>Ringkasan</label>
+                    <textarea asp-for="Ringkasan" readonly="@(!canEdit)" style="min-height:80px"></textarea>
+                </div>
+                <div class="full">
+                    <label>Isi Berita</label>
+                    <textarea asp-for="Isi" readonly="@(!canEdit)" style="min-height:220px"></textarea>
+                </div>
+                <div>
+                    <label>Gambar (file_name)</label>
+                    <input type="file" name="gambarFile" accept="image/*" disabled="@(!canEdit)" />
+                    @if (!string.IsNullOrEmpty(Model.GambarFile))
+                    {
+                        <small>Saat ini: @Model.GambarFile</small>
+                    }
+                </div>
+                <div>
+                    <label><input asp-for="IsPublished" disabled="@(!canEdit)" /> Tampilkan di Portal</label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn-ghost" href="/Admin/Berita">Batal</a>
+                @if (canEdit)
+                {
+                    <button class="btn-primary" type="submit">Simpan</button>
+                }
+            </div>
+        </form>
+    </div>
+</div>

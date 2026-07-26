@@ -1,0 +1,194 @@
+@model AlRiwaf.Web.Controllers.AdminRideVm
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = ViewData["Title"] ?? "Ojek Online";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+    var status = ViewBag.StatusFilter as string;
+    var fare = Model.Fare;
+}
+
+<p style="margin:0 0 1rem">
+    <a class="btn-primary" href="/Admin/Ride/Playback">Buka Playback Perjalanan</a>
+</p>
+
+<div class="panel" style="margin-bottom:1.25rem">
+    <div class="panel-head">
+        <h2>Master Tarif Ojek</h2>
+    </div>
+    <div class="panel-body">
+        <p class="muted" style="margin-top:0">Harga berdasarkan jarak Haversine (km). Radius matching driver di-clamp min–max.</p>
+        @if (canEdit)
+        {
+            <form method="post" action="/Admin/Ride/Fare" class="form-grid" style="max-width:720px">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label>Base fare (Rp)</label>
+                    <input name="baseFare" type="number" step="100" value="@(fare?.BaseFare ?? 8000)" required />
+                </div>
+                <div>
+                    <label>Per km (Rp)</label>
+                    <input name="perKm" type="number" step="100" value="@(fare?.PerKm ?? 3500)" required />
+                </div>
+                <div>
+                    <label>Min fare (Rp)</label>
+                    <input name="minFare" type="number" step="100" value="@(fare?.MinFare ?? 10000)" required />
+                </div>
+                <div>
+                    <label>Radius default (m)</label>
+                    <input name="matchRadiusMeters" type="number" value="@(fare?.MatchRadiusMeters ?? 250)" required />
+                </div>
+                <div>
+                    <label>Radius min (m)</label>
+                    <input name="matchRadiusMinMeters" type="number" value="@(fare?.MatchRadiusMinMeters ?? 200)" required />
+                </div>
+                <div>
+                    <label>Radius max (m)</label>
+                    <input name="matchRadiusMaxMeters" type="number" value="@(fare?.MatchRadiusMaxMeters ?? 300)" required />
+                </div>
+                <div class="full form-actions" style="margin-top:.25rem">
+                    <button class="btn-primary" type="submit">Simpan Tarif</button>
+                </div>
+            </form>
+        }
+        else if (fare is not null)
+        {
+            <p style="margin:0">Base Rp @fare.BaseFare.ToString("N0") · Per km Rp @fare.PerKm.ToString("N0") · Min Rp @fare.MinFare.ToString("N0") · Radius @fare.MatchRadiusMeters m (@fare.MatchRadiusMinMeters–@fare.MatchRadiusMaxMeters)</p>
+        }
+    </div>
+</div>
+
+<div class="panel" style="margin-bottom:1.25rem">
+    <div class="panel-head">
+        <h2>Pengajuan Driver</h2>
+        <div class="actions">
+            <a class="btn-ghost @(string.IsNullOrEmpty(status) ? "active" : "")" href="/Admin/Ride">Semua</a>
+            <a class="btn-ghost @(status == "Pending" ? "active" : "")" href="/Admin/Ride?status=Pending">Pending</a>
+            <a class="btn-ghost @(status == "Approved" ? "active" : "")" href="/Admin/Ride?status=Approved">Approved</a>
+            <a class="btn-ghost @(status == "Rejected" ? "active" : "")" href="/Admin/Ride?status=Rejected">Rejected</a>
+        </div>
+    </div>
+    <div class="panel-body panel-body--table">
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th style="width:22%">Nama</th>
+                        <th style="width:24%">Kontak</th>
+                        <th style="width:12%">Status</th>
+                        <th style="width:22%">Kendaraan</th>
+                        <th style="width:20%"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var d in Model.Drivers)
+                {
+                    var badge = d.Status switch
+                    {
+                        "Approved" => "on",
+                        "Rejected" => "off",
+                        _ => "edit"
+                    };
+                    <tr>
+                        <td>
+                            <strong>@d.Nama</strong>
+                            <div class="cell-sub">@@@d.Username</div>
+                        </td>
+                        <td>
+                            @(string.IsNullOrWhiteSpace(d.Telepon) ? "-" : d.Telepon)
+                            <div class="cell-sub">@(string.IsNullOrWhiteSpace(d.Email) ? "-" : d.Email)</div>
+                        </td>
+                        <td><span class="badge @badge">@d.Status</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(d.Jenis) && string.IsNullOrWhiteSpace(d.Nopol) ? "-" : $"{d.Jenis} {d.Nopol}".Trim())</td>
+                        <td class="actions">
+                            @if (canEdit && d.Status == "Pending")
+                            {
+                                <form method="post" action="/Admin/Ride/Approve/@d.AppUserId">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn-primary" type="submit">Approve</button>
+                                </form>
+                                <form method="post" action="/Admin/Ride/Reject/@d.AppUserId" onsubmit="return confirm('Tolak driver?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="catatanAdmin" value="Data belum lengkap / tidak sesuai" />
+                                    <button class="btn-ghost" type="submit">Reject</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Drivers.Count == 0)
+                {
+                    <tr><td colspan="5" class="muted">Belum ada pengajuan driver.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Order terbaru</h2>
+    </div>
+    <div class="panel-body panel-body--table">
+        <div class="table-wrap">
+            <table class="data ride-orders">
+                <thead>
+                    <tr>
+                        <th style="width:6%">#</th>
+                        <th style="width:12%">Status</th>
+                        <th style="width:38%">Rute</th>
+                        <th style="width:14%">Tarif</th>
+                        <th style="width:18%">Penumpang / Driver</th>
+                        <th style="width:12%">Infak</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Rides)
+                {
+                    var badge = r.Status switch
+                    {
+                        "Completed" => "on",
+                        "Cancelled" or "Rejected" => "off",
+                        "Accepted" or "InProgress" or "Arrived" => "view",
+                        _ => "edit"
+                    };
+                    <tr>
+                        <td>@r.Id</td>
+                        <td><span class="badge @badge">@r.Status</span></td>
+                        <td>
+                            <div class="route-line" title="@r.Pickup → @r.Dest">@r.Pickup → @r.Dest</div>
+                            <div class="cell-sub">@r.DistanceKm.ToString("0.00") km</div>
+                        </td>
+                        <td>Rp @r.Fare.ToString("N0")</td>
+                        <td>
+                            @r.Passenger
+                            <div class="cell-sub">@(r.Driver ?? "-")</div>
+                        </td>
+                        <td>@(r.Infak is null ? "-" : $"Rp {r.Infak:N0}")</td>
+                    </tr>
+                }
+                @if (Model.Rides.Count == 0)
+                {
+                    <tr><td colspan="6" class="muted">Belum ada order.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    table.data.ride-orders .route-line {
+        max-width: 360px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.35;
+    }
+    table.data td strong {
+        display: inline;
+        font-size: inherit;
+        margin: 0;
+        font-weight: 700;
+    }
+</style>

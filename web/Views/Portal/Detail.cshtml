@@ -1,0 +1,26 @@
+@model AlRiwaf.Data.Entities.Berita
+@{
+    Layout = "~/Views/Shared/_PortalLayout.cshtml";
+    ViewData["Title"] = Model.Judul;
+}
+
+<article class="max-w-3xl mx-auto">
+    <a href="/Portal" class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">← Kembali ke Portal</a>
+    <time class="block text-xs font-semibold uppercase tracking-wider text-emerald-600 mt-6">
+        @Model.CreatedAt.ToLocalTime().ToString("dddd, dd MMMM yyyy · HH:mm")
+    </time>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3 leading-tight">@Model.Judul</h1>
+    @if (!string.IsNullOrWhiteSpace(Model.Ringkasan))
+    {
+        <p class="text-lg text-slate-500 mt-4 leading-relaxed">@Model.Ringkasan</p>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.GambarFile))
+    {
+        <img src="/uploads/berita/@Model.GambarFile" alt="@Model.Judul" class="w-full rounded-2xl mt-8 border border-slate-100 object-cover max-h-[420px]" />
+    }
+
+    <div class="prose prose-slate mt-8 text-slate-700 leading-relaxed whitespace-pre-line text-base">
+        @Model.Isi
+    </div>
+</article>

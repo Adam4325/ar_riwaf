@@ -1,0 +1,25 @@
+@model AlRiwaf.Data.Entities.LaporanKas
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = Model.Id > 0 ? "Edit Laporan Kas" : "Tambah Laporan Kas";
+    var canEdit = (bool)(ViewBag.CanEdit ?? true);
+}
+<div class="panel"><div class="panel-body">
+<form method="post">
+    @Html.AntiForgeryToken()
+    <div class="form-grid">
+        <div><label>Bulan</label><input asp-for="PeriodeBulan" readonly="@(!canEdit)" /></div>
+        <div><label>Tahun</label><input asp-for="PeriodeTahun" readonly="@(!canEdit)" /></div>
+        <div><label>Total Masuk</label><input asp-for="TotalMasuk" readonly="@(!canEdit)" /></div>
+        <div><label>Total Keluar</label><input asp-for="TotalKeluar" readonly="@(!canEdit)" /></div>
+        <div class="full"><label>Ket. Masuk</label><input asp-for="KetMasuk" readonly="@(!canEdit)" /></div>
+        <div class="full"><label>Ket. Keluar</label><input asp-for="KetKeluar" readonly="@(!canEdit)" /></div>
+        <div class="full"><label>Ket. Saldo</label><input asp-for="KetSaldo" readonly="@(!canEdit)" /></div>
+        <div><label><input asp-for="IsPublished" disabled="@(!canEdit)" /> Tampilkan di depan</label></div>
+    </div>
+    <div class="form-actions">
+        <a class="btn-ghost" href="/Admin/LaporanKas">Batal</a>
+        @if (canEdit) { <button class="btn-primary" type="submit">Simpan</button> }
+    </div>
+</form>
+</div></div>
