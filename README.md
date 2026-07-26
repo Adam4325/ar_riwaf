@@ -2,14 +2,25 @@
 
 Portal landing page masjid + Admin Dashboard + API untuk Flutter.
 
+## Repository
+
+Kode sudah di-push ke GitHub:
+
+**https://github.com/Adam4325/ar_riwaf**
+
+```bash
+git clone https://github.com/Adam4325/ar_riwaf.git
+```
+
 ## Struktur
 
 | Folder | Teknologi | Fungsi |
 |--------|-----------|--------|
-| `web/` | ASP.NET Core 9 MVC | Halaman depan + Dashboard Admin |
-| `api/` | ASP.NET Core 9 Web API | REST API (JWT) untuk Android Flutter |
+| `web/` | ASP.NET Core 9 MVC | Halaman depan + Dashboard Admin (termasuk Ojek & Playback) |
+| `api/` | ASP.NET Core 9 Web API | REST API (JWT) + SignalR ride hub |
 | `shared/` | Class library | Entities, EF Core, seed data |
-| `android/` | Flutter (placeholder) | Aplikasi mobile — fase berikutnya |
+| `android/` | Flutter | Aplikasi mobile (bazar, wallet, ojek, dll.) |
+| `brosur-masjid/` | HTML/PDF | Brosur wakaf |
 
 ## Database (PostgreSQL)
 
