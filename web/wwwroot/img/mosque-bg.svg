@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 780" fill="none">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset="55%" stop-color="#e8f6ef" stop-opacity=".92"/>
+      <stop offset="100%" stop-color="#b7d8c8" stop-opacity=".78"/>
+    </linearGradient>
+    <linearGradient id="domeGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff6d6" stop-opacity=".98"/>
+      <stop offset="40%" stop-color="#f0c14b" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#c49220" stop-opacity=".88"/>
+    </linearGradient>
+    <linearGradient id="domeWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset="100%" stop-color="#d9efe4" stop-opacity=".88"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="50%" cy="100%" r="55%">
+      <stop offset="0%" stop-color="#f0c14b" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#f0c14b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="700" cy="730" rx="620" ry="48" fill="url(#haze)"/>
+  <ellipse cx="700" cy="742" rx="540" ry="22" fill="#fff" opacity=".08"/>
+
+  <!-- LEFT DATE PALMS -->
+  <g opacity=".92">
+    <path d="M118 720c4-120 6-240 4-360" stroke="#7a5530" stroke-width="14" stroke-linecap="round" opacity=".75"/>
+    <path d="M122 360c-70-18-110-8-130 18" stroke="#2f7a4a" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M122 360c-55-40-70-90-48-130" stroke="#3a9158" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M122 360c-10-70 18-120 55-145" stroke="#2f7a4a" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M122 360c40-55 95-70 135-45" stroke="#3a9158" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M122 360c70-10 115 15 125 50" stroke="#2f7a4a" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M122 360c55 35 55 85 20 120" stroke="#348452" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <circle cx="122" cy="358" r="10" fill="#c49220" opacity=".7"/>
+
+    <path d="M210 730c6-140 8-280 5-420" stroke="#8a6238" stroke-width="18" stroke-linecap="round"/>
+    <path d="M210 730c3-140 4-280 2-420" stroke="#c49a62" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+    <path d="M215 310c-95-22-150-8-175 28" stroke="#2a6e42" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M215 310c-75-55-95-120-62-175" stroke="#348452" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M215 310c-18-95 20-160 75-195" stroke="#2f7a4a" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M215 310c55-75 130-95 185-58" stroke="#3a9158" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M215 310c95-12 155 22 168 70" stroke="#2a6e42" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M215 310c78 48 72 115 22 160" stroke="#348452" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M215 310c-40 70-100 95-155 78" stroke="#2f7a4a" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="215" cy="308" r="13" fill="#f0c14b" opacity=".75"/>
+    <ellipse cx="198" cy="338" rx="10" ry="16" fill="#c49220" opacity=".7"/>
+    <ellipse cx="232" cy="342" rx="9" ry="15" fill="#a67a1a" opacity=".65"/>
+  </g>
+
+  <!-- RIGHT DATE PALMS -->
+  <g opacity=".92">
+    <path d="M1282 720c-4-120-6-240-4-360" stroke="#7a5530" stroke-width="14" stroke-linecap="round" opacity=".75"/>
+    <path d="M1278 360c70-18 110-8 130 18" stroke="#2f7a4a" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M1278 360c55-40 70-90 48-130" stroke="#3a9158" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M1278 360c10-70-18-120-55-145" stroke="#2f7a4a" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M1278 360c-40-55-95-70-135-45" stroke="#3a9158" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M1278 360c-70-10-115 15-125 50" stroke="#2f7a4a" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M1278 360c-55 35-55 85-20 120" stroke="#348452" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <circle cx="1278" cy="358" r="10" fill="#c49220" opacity=".7"/>
+
+    <path d="M1190 730c-6-140-8-280-5-420" stroke="#8a6238" stroke-width="18" stroke-linecap="round"/>
+    <path d="M1190 730c-3-140-4-280-2-420" stroke="#c49a62" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+    <path d="M1185 310c95-22 150-8 175 28" stroke="#2a6e42" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M1185 310c75-55 95-120 62-175" stroke="#348452" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M1185 310c18-95-20-160-75-195" stroke="#2f7a4a" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M1185 310c-55-75-130-95-185-58" stroke="#3a9158" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M1185 310c-95-12-155 22-168 70" stroke="#2a6e42" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M1185 310c-78 48-72 115-22 160" stroke="#348452" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M1185 310c40 70 100 95 155 78" stroke="#2f7a4a" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="1185" cy="308" r="13" fill="#f0c14b" opacity=".75"/>
+    <ellipse cx="1202" cy="338" rx="10" ry="16" fill="#c49220" opacity=".7"/>
+    <ellipse cx="1168" cy="342" rx="9" ry="15" fill="#a67a1a" opacity=".65"/>
+  </g>
+
+  <!-- LEFT MINARET -->
+  <g>
+    <rect x="330" y="250" width="64" height="420" rx="10" fill="url(#stone)"/>
+    <rect x="318" y="455" width="88" height="18" rx="4" fill="url(#domeWhite)"/>
+    <rect x="318" y="330" width="88" height="18" rx="4" fill="url(#domeWhite)"/>
+    <rect x="312" y="228" width="100" height="32" rx="8" fill="url(#domeGold)"/>
+    <path d="M362 120c36 48 36 100 0 128h0c-36-28-36-80 0-128z" fill="url(#domeGold)"/>
+    <rect x="354" y="98" width="16" height="30" rx="4" fill="#fff6d6"/>
+    <circle cx="362" cy="92" r="8" fill="#f0c14b"/>
+    <path d="M362 68c12 2 20 12 18 24-10-7-18-5-23 4 2-15 3-26 5-28z" fill="#f0c14b"/>
+    <path d="M342 290v36h20v-36c0-14-20-14-20 0z" fill="#06281d" opacity=".35"/>
+    <path d="M362 290v36h20v-36c0-14-20-14-20 0z" fill="#06281d" opacity=".35"/>
+  </g>
+
+  <!-- RIGHT MINARET -->
+  <g>
+    <rect x="1006" y="250" width="64" height="420" rx="10" fill="url(#stone)"/>
+    <rect x="994" y="455" width="88" height="18" rx="4" fill="url(#domeWhite)"/>
+    <rect x="994" y="330" width="88" height="18" rx="4" fill="url(#domeWhite)"/>
+    <rect x="988" y="228" width="100" height="32" rx="8" fill="url(#domeGold)"/>
+    <path d="M1038 120c36 48 36 100 0 128h0c-36-28-36-80 0-128z" fill="url(#domeGold)"/>
+    <rect x="1030" y="98" width="16" height="30" rx="4" fill="#fff6d6"/>
+    <circle cx="1038" cy="92" r="8" fill="#f0c14b"/>
+    <path d="M1038 68c12 2 20 12 18 24-10-7-18-5-23 4 2-15 3-26 5-28z" fill="#f0c14b"/>
+    <path d="M1018 290v36h20v-36c0-14-20-14-20 0z" fill="#06281d" opacity=".35"/>
+    <path d="M1038 290v36h20v-36c0-14-20-14-20 0z" fill="#06281d" opacity=".35"/>
+  </g>
+
+  <!-- SIDE HALLS -->
+  <rect x="400" y="430" width="180" height="240" rx="12" fill="url(#stone)"/>
+  <rect x="820" y="430" width="180" height="240" rx="12" fill="url(#stone)"/>
+  <path d="M430 430c25-70 125-70 150 0H430z" fill="url(#domeWhite)"/>
+  <path d="M850 430c25-70 125-70 150 0H850z" fill="url(#domeWhite)"/>
+  <circle cx="505" cy="368" r="6" fill="#f0c14b" opacity=".8"/>
+  <circle cx="925" cy="368" r="6" fill="#f0c14b" opacity=".8"/>
+
+  <!-- MAIN HALL -->
+  <rect x="460" y="360" width="480" height="310" rx="16" fill="url(#stone)"/>
+  <rect x="448" y="348" width="504" height="22" rx="6" fill="url(#domeGold)" opacity=".9"/>
+
+  <!-- MAIN DOME -->
+  <path d="M520 360c50-190 410-190 460 0H520z" fill="url(#domeGold)"/>
+  <path d="M700 170c20 55 40 120 50 190" stroke="#fff6d6" stroke-width="3" opacity=".35" fill="none"/>
+  <path d="M700 170c-20 55-40 120-50 190" stroke="#fff6d6" stroke-width="3" opacity=".35" fill="none"/>
+  <path d="M700 170c55 50 120 110 155 190" stroke="#fff6d6" stroke-width="2.5" opacity=".28" fill="none"/>
+  <path d="M700 170c-55 50-120 110-155 190" stroke="#fff6d6" stroke-width="2.5" opacity=".28" fill="none"/>
+  <rect x="692" y="132" width="16" height="46" rx="4" fill="#fff6d6"/>
+  <circle cx="700" cy="124" r="11" fill="#f0c14b"/>
+  <path d="M700 96c16 3 26 16 24 32-14-9-24-7-31 5 2-20 4-34 7-37z" fill="#f0c14b"/>
+
+  <!-- ARCHES -->
+  <path d="M500 520v150h72v-150c0-42-72-42-72 0z" fill="#06281d" opacity=".38"/>
+  <path d="M590 520v150h72v-150c0-42-72-42-72 0z" fill="#06281d" opacity=".38"/>
+  <path d="M680 500v170h100v-170c0-60-100-60-100 0z" fill="#06281d" opacity=".45"/>
+  <path d="M798 520v150h72v-150c0-42-72-42-72 0z" fill="#06281d" opacity=".38"/>
+  <path d="M888 520v150h72v-150c0-42-72-42-72 0z" fill="#06281d" opacity=".38"/>
+  <path d="M510 530c0-28 52-28 52 0" stroke="#f0c14b" stroke-width="2" opacity=".35" fill="none"/>
+  <path d="M600 530c0-28 52-28 52 0" stroke="#f0c14b" stroke-width="2" opacity=".35" fill="none"/>
+  <path d="M695 515c0-40 70-40 70 0" stroke="#f0c14b" stroke-width="2.5" opacity=".4" fill="none"/>
+  <path d="M808 530c0-28 52-28 52 0" stroke="#f0c14b" stroke-width="2" opacity=".35" fill="none"/>
+  <path d="M898 530c0-28 52-28 52 0" stroke="#f0c14b" stroke-width="2" opacity=".35" fill="none"/>
+
+  <rect x="430" y="668" width="540" height="14" rx="4" fill="#fff" opacity=".18"/>
+  <rect x="450" y="682" width="500" height="12" rx="4" fill="#fff" opacity=".12"/>
+</svg>

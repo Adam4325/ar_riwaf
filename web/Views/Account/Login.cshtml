@@ -1,6 +1,8 @@
 @model AlRiwaf.Web.Models.LoginViewModel
 @{
     Layout = null;
+    var turnstileOn = ViewBag.TurnstileEnabled == true;
+    var siteKey = (string?)ViewBag.TurnstileSiteKey;
 }
 <!DOCTYPE html>
 <html lang="id">
@@ -10,30 +12,92 @@
     <title>Login Admin · Al-RIWAF</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @if (turnstileOn)
+    {
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    }
 </head>
 <body class="login-page">
     <div class="login-card">
         <h1>Admin Portal</h1>
         <p>Masuk untuk mengelola konten halaman depan.</p>
-        <form asp-action="Login" method="post">
+        <form asp-action="Login" method="post" id="login-form">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="ReturnUrl" />
             <div asp-validation-summary="ModelOnly" class="error"></div>
             <div class="field">
                 <label asp-for="Username">Username</label>
-                <input asp-for="Username" autocomplete="username" />
+                <input asp-for="Username" autocomplete="username" placeholder="Enter username" />
             </div>
             <div class="field">
                 <label asp-for="Password">Password</label>
-                <input asp-for="Password" autocomplete="current-password" />
+                <div class="password-wrap">
+                    <input asp-for="Password" type="password" autocomplete="current-password" placeholder="Enter password" id="Password" />
+                    <button type="button" class="pwd-toggle" id="btn-toggle-pwd" aria-label="Tampilkan password" title="Tampilkan password">
+                        <svg id="icon-eye" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg id="icon-eye-off" class="is-hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
-            <div class="field checkbox">
-                <input asp-for="RememberMe" />
-                <label asp-for="RememberMe">Ingat saya</label>
+            <div class="field checkbox remember-row">
+                <label class="switch">
+                    <input asp-for="RememberMe" />
+                    <span class="slider"></span>
+                </label>
+                <label asp-for="RememberMe">Remember me</label>
             </div>
-            <button type="submit" class="btn-primary" style="width:100%">Masuk</button>
+            @if (turnstileOn)
+            {
+                <div class="field turnstile-wrap">
+                    <div class="cf-turnstile"
+                         data-sitekey="@siteKey"
+                         data-theme="light"
+                         data-callback="onTurnstileSuccess"
+                         data-expired-callback="onTurnstileExpired"
+                         data-error-callback="onTurnstileError"></div>
+                    <input type="hidden" asp-for="CfTurnstileResponse" id="CfTurnstileResponse" />
+                </div>
+            }
+            <button type="submit" class="btn-primary" style="width:100%" id="btn-login">Masuk</button>
         </form>
-        <p style="margin-top:1.25rem;font-size:.8rem;color:#5b6b62">Default: admin / Admin@123</p>
     </div>
+    <script>
+        (function () {
+            const pwd = document.getElementById('Password');
+            const btn = document.getElementById('btn-toggle-pwd');
+            const eye = document.getElementById('icon-eye');
+            const eyeOff = document.getElementById('icon-eye-off');
+            if (!btn || !pwd || !eye || !eyeOff) return;
+            btn.addEventListener('click', function () {
+                const show = pwd.type === 'password';
+                pwd.type = show ? 'text' : 'password';
+                eye.classList.toggle('is-hidden', show);
+                eyeOff.classList.toggle('is-hidden', !show);
+                btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+                btn.setAttribute('title', show ? 'Sembunyikan password' : 'Tampilkan password');
+            });
+        })();
+
+        window.onTurnstileSuccess = function (token) {
+            const el = document.getElementById('CfTurnstileResponse');
+            if (el) el.value = token;
+        };
+        window.onTurnstileExpired = function () {
+            const el = document.getElementById('CfTurnstileResponse');
+            if (el) el.value = '';
+        };
+        window.onTurnstileError = function () {
+            const el = document.getElementById('CfTurnstileResponse');
+            if (el) el.value = '';
+        };
+    </script>
 </body>
 </html>

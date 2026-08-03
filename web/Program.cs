@@ -13,6 +13,13 @@ builder.Services.AddAlRiwafData(connectionString);
 builder.Services.AddScoped<FileUploadService>();
 builder.Services.AddSingleton<IAuthorizationHandler, CanEditHandler>();
 
+builder.Services.Configure<AlRiwaf.Web.Options.CloudflareTurnstileOptions>(
+    builder.Configuration.GetSection(AlRiwaf.Web.Options.CloudflareTurnstileOptions.SectionName));
+builder.Services.AddHttpClient<ITurnstileService, TurnstileService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(12);
+});
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {

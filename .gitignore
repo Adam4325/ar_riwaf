@@ -4,6 +4,7 @@
 *.user
 *.suo
 appsettings.*.local.json
+security.md
 web/wwwroot/uploads/**
 !web/wwwroot/uploads/.gitkeep
 .idea/

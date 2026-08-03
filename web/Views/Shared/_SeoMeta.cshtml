@@ -1,0 +1,31 @@
+@model AlRiwaf.Web.Models.SeoMetaVm
+@{
+    var m = Model;
+}
+<title>@m.Title</title>
+<meta name="description" content="@m.Description" />
+@if (!string.IsNullOrWhiteSpace(m.Keywords))
+{
+    <meta name="keywords" content="@m.Keywords" />
+}
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="@m.CanonicalUrl" />
+
+<meta property="og:type" content="@m.OgType" />
+<meta property="og:locale" content="@m.Locale" />
+<meta property="og:site_name" content="@m.SiteName" />
+<meta property="og:title" content="@m.Title" />
+<meta property="og:description" content="@m.Description" />
+<meta property="og:url" content="@m.CanonicalUrl" />
+@if (!string.IsNullOrWhiteSpace(m.OgImageUrl))
+{
+    <meta property="og:image" content="@m.OgImageUrl" />
+}
+
+<meta name="twitter:card" content="@(string.IsNullOrWhiteSpace(m.OgImageUrl) ? "summary" : "summary_large_image")" />
+<meta name="twitter:title" content="@m.Title" />
+<meta name="twitter:description" content="@m.Description" />
+@if (!string.IsNullOrWhiteSpace(m.OgImageUrl))
+{
+    <meta name="twitter:image" content="@m.OgImageUrl" />
+}

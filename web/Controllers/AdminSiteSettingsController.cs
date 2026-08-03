@@ -44,6 +44,10 @@ public class AdminSiteSettingsController(AppDbContext db, FileUploadService uplo
             setting.CopyrightText = model.CopyrightText;
             setting.KotaShalat = model.KotaShalat;
             setting.NegaraShalat = model.NegaraShalat;
+            setting.SeoTitle = string.IsNullOrWhiteSpace(model.SeoTitle) ? null : model.SeoTitle.Trim();
+            setting.SeoDescription = string.IsNullOrWhiteSpace(model.SeoDescription) ? null : model.SeoDescription.Trim();
+            setting.SeoKeywords = string.IsNullOrWhiteSpace(model.SeoKeywords) ? null : model.SeoKeywords.Trim();
+            setting.CanonicalBaseUrl = string.IsNullOrWhiteSpace(model.CanonicalBaseUrl) ? null : model.CanonicalBaseUrl.Trim().TrimEnd('/');
         }
 
         var savedLogo = await uploads.SaveAsync(logoFile, "logo");

@@ -3,13 +3,15 @@
     Layout = null;
     var s = Model.Setting;
     var hero = Model.Hero;
+    var requestBase = $"{Context.Request.Scheme}://{Context.Request.Host.Value}";
+    var seo = AlRiwaf.Web.Models.SeoMetaVm.FromSetting(s, requestBase, "/");
 }
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@s.NamaMasjid - Official Portal</title>
+    <partial name="_SeoMeta" model="seo" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +27,9 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white" x-data="{ mobileMenu: false }">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white"
+      x-data="{ mobileMenu: false, kepengurusanOpen: location.hash === '#kepengurusan' }"
+      x-init="window.addEventListener('hashchange', () => { if (location.hash === '#kepengurusan') kepengurusanOpen = true; })">
 
     <div class="bg-emerald-950 text-emerald-200 text-xs py-2.5 px-4 border-b border-emerald-800/50">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
@@ -69,7 +73,16 @@
                 <nav class="hidden md:flex items-center gap-8 font-medium text-sm text-slate-600">
                     @foreach (var menu in Model.PublicMenus)
                     {
-                        <a href="@menu.Url" class="hover:text-emerald-600 transition">@menu.Judul</a>
+                        var isKepengurusan = menu.Url.Contains("#kepengurusan", StringComparison.OrdinalIgnoreCase)
+                            || menu.Judul.Equals("Kepengurusan", StringComparison.OrdinalIgnoreCase);
+                        if (isKepengurusan)
+                        {
+                            <a href="/#kepengurusan" @@click.prevent="kepengurusanOpen = true" class="hover:text-emerald-600 transition">@menu.Judul</a>
+                        }
+                        else
+                        {
+                            <a href="@menu.Url" class="hover:text-emerald-600 transition">@menu.Judul</a>
+                        }
                     }
                 </nav>
 
@@ -88,7 +101,16 @@
         <div x-show="mobileMenu" x-transition class="md:hidden bg-white border-b border-slate-100 px-4 pt-2 pb-6 space-y-3">
             @foreach (var menu in Model.PublicMenus)
             {
-                <a href="@menu.Url" @@click="mobileMenu = false" class="block py-2 text-slate-600 font-medium">@menu.Judul</a>
+                var isKepengurusan = menu.Url.Contains("#kepengurusan", StringComparison.OrdinalIgnoreCase)
+                    || menu.Judul.Equals("Kepengurusan", StringComparison.OrdinalIgnoreCase);
+                if (isKepengurusan)
+                {
+                    <a href="/#kepengurusan" @@click.prevent="kepengurusanOpen = true; mobileMenu = false" class="block py-2 text-slate-600 font-medium">@menu.Judul</a>
+                }
+                else
+                {
+                    <a href="@menu.Url" @@click="mobileMenu = false" class="block py-2 text-slate-600 font-medium">@menu.Judul</a>
+                }
             }
             <a href="#donasi" @@click="mobileMenu = false" class="block text-center py-3 bg-amber-400 font-bold text-xs uppercase tracking-wider text-slate-950 rounded-xl">Infaq Online</a>
         </div>
@@ -276,8 +298,18 @@
                 <ul class="space-y-2">
                     @foreach (var menu in Model.PublicMenus)
                     {
-                        <li><a href="@menu.Url" class="hover:text-emerald-400 transition">@menu.Judul</a></li>
+                        var isKepengurusan = menu.Url.Contains("#kepengurusan", StringComparison.OrdinalIgnoreCase)
+                            || menu.Judul.Equals("Kepengurusan", StringComparison.OrdinalIgnoreCase);
+                        if (isKepengurusan)
+                        {
+                            <li><a href="/#kepengurusan" @@click.prevent="kepengurusanOpen = true" class="hover:text-emerald-400 transition">@menu.Judul</a></li>
+                        }
+                        else
+                        {
+                            <li><a href="@menu.Url" class="hover:text-emerald-400 transition">@menu.Judul</a></li>
+                        }
                     }
+                    <li><a href="/sitemap" class="hover:text-emerald-400 transition">Peta Situs</a></li>
                 </ul>
             </div>
             <div>
@@ -289,6 +321,8 @@
             @s.CopyrightText
         </div>
     </footer>
+
+    <partial name="_KepengurusanModal" />
 
     <script src="~/js/prayer-adzan.js" asp-append-version="true"></script>
     <script>

@@ -5,6 +5,67 @@
     var canEdit = (bool)(ViewBag.CanEdit ?? false);
     var tipe = ViewBag.Tipe as string;
 }
+<style>
+    .kas-import {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+    .kas-import-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        background: #fff;
+        display: grid;
+        gap: .75rem;
+    }
+    .kas-import-card.masuk { border-color: #b7e0cc; background: linear-gradient(180deg, #f3fbf7, #fff); }
+    .kas-import-card.keluar { border-color: #f0c9c4; background: linear-gradient(180deg, #fff6f5, #fff); }
+    .kas-import-card h3 {
+        margin: 0;
+        font-size: .95rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+    .kas-import-card p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+    .kas-import-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        align-items: center;
+    }
+    .kas-import-actions input[type=file] {
+        flex: 1;
+        min-width: 160px;
+        font-size: .82rem;
+        border: 1px dashed #c9d6ce;
+        border-radius: 10px;
+        padding: .45rem .6rem;
+        background: #fcfdfc;
+    }
+    .kas-pill {
+        display: inline-block;
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        padding: .2rem .45rem;
+        border-radius: 999px;
+    }
+    .kas-pill.masuk { background: #e7f8ef; color: #0f6b4c; }
+    .kas-pill.keluar { background: #fdecea; color: #b42318; }
+    @@media (max-width: 860px) {
+        .kas-import { grid-template-columns: 1fr; }
+    }
+</style>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert info" style="background:#fdecea;color:#b42318">@TempData["Error"]</div>
+}
+
 <div class="panel">
     <div class="panel-head">
         <h2>Rincian Pemasukan & Pengeluaran</h2>
@@ -17,55 +78,103 @@
             }
         </div>
     </div>
-    <div class="panel-body" style="padding-bottom:0">
+
+    @if (canEdit)
+    {
+        <div class="panel-body" style="padding-bottom:.5rem">
+            <div class="kas-import">
+                <div class="kas-import-card masuk">
+                    <h3>
+                        <span class="kas-pill masuk">Pemasukan</span>
+                        Upload Excel
+                    </h3>
+                    <p>Download template, isi baris data, lalu upload .xlsx. Kolom: Nama, Tanggal, Total, Note, Publish.</p>
+                    <div class="kas-import-actions">
+                        <a class="btn-ghost" href="/Admin/KasDetail/Template/Masuk">⬇ Template Pemasukan</a>
+                    </div>
+                    <form method="post" action="/Admin/KasDetail/Import/Masuk" enctype="multipart/form-data" class="kas-import-actions">
+                        @Html.AntiForgeryToken()
+                        <input type="file" name="file" accept=".xlsx,.xlsm" required />
+                        <button type="submit" class="btn-secondary">Upload Pemasukan</button>
+                    </form>
+                </div>
+
+                <div class="kas-import-card keluar">
+                    <h3>
+                        <span class="kas-pill keluar">Pengeluaran</span>
+                        Upload Excel
+                    </h3>
+                    <p>Download template, isi baris data, lalu upload .xlsx. Kolom: Nama, Tanggal, Total, Note, Publish.</p>
+                    <div class="kas-import-actions">
+                        <a class="btn-ghost" href="/Admin/KasDetail/Template/Keluar">⬇ Template Pengeluaran</a>
+                    </div>
+                    <form method="post" action="/Admin/KasDetail/Import/Keluar" enctype="multipart/form-data" class="kas-import-actions">
+                        @Html.AntiForgeryToken()
+                        <input type="file" name="file" accept=".xlsx,.xlsm" required />
+                        <button type="submit" class="btn-primary">Upload Pengeluaran</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="panel-body" style="padding-bottom:0; padding-top:0">
         <div class="actions" style="margin-bottom:1rem">
-            <a class="btn-ghost" href="/Admin/KasDetail">Semua</a>
+            <a class="btn-ghost @(string.IsNullOrEmpty(tipe) ? "active" : "")" href="/Admin/KasDetail">Semua</a>
             <a class="btn-secondary" href="/Admin/KasDetail?tipe=Masuk">Kas Masuk</a>
             <a class="btn-secondary" href="/Admin/KasDetail?tipe=Keluar">Pengeluaran</a>
         </div>
     </div>
-    <table class="data">
-        <thead>
-            <tr>
-                <th>Tipe</th>
-                <th>Nama</th>
-                <th>Tanggal</th>
-                <th>Total</th>
-                <th>Note</th>
-                <th>File</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td><span class="badge @(item.Tipe == "Masuk" ? "on" : "off")">@item.Tipe</span></td>
-                <td>@item.Nama</td>
-                <td>@item.Tanggal.ToString("dd/MM/yyyy")</td>
-                <td>Rp @item.Total.ToString("N0")</td>
-                <td>@(string.IsNullOrWhiteSpace(item.Note) ? "-" : (item.Note.Length > 40 ? item.Note[..40] + "..." : item.Note))</td>
-                <td>
-                    @if (!string.IsNullOrEmpty(item.FileName))
-                    {
-                        <a href="/uploads/kas/@item.FileName" target="_blank">@item.FileName</a>
-                    }
-                    else { <text>-</text> }
-                </td>
-                <td><span class="badge @(item.IsPublished ? "on" : "off")">@(item.IsPublished ? "Publish" : "Draft")</span></td>
-                <td class="actions">
-                    <a class="btn-secondary" href="/Admin/KasDetail/Edit/@item.Id">@(canEdit ? "Edit" : "Lihat")</a>
-                    @if (canEdit)
-                    {
-                        <form method="post" action="/Admin/KasDetail/Delete/@item.Id" onsubmit="return confirm('Hapus data ini?');">
-                            @Html.AntiForgeryToken()
-                            <button class="btn-danger" type="submit">Hapus</button>
-                        </form>
-                    }
-                </td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    <div class="panel-body panel-body--table">
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Tipe</th>
+                        <th>Nama</th>
+                        <th>Tanggal</th>
+                        <th>Total</th>
+                        <th>Note</th>
+                        <th>File</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><span class="badge @(item.Tipe == "Masuk" ? "on" : "off")">@item.Tipe</span></td>
+                        <td>@item.Nama</td>
+                        <td>@item.Tanggal.ToString("dd/MM/yyyy")</td>
+                        <td>Rp @item.Total.ToString("N0")</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Note) ? "-" : (item.Note.Length > 40 ? item.Note[..40] + "..." : item.Note))</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.FileName))
+                            {
+                                <a href="/uploads/kas/@item.FileName" target="_blank">@item.FileName</a>
+                            }
+                            else { <text>-</text> }
+                        </td>
+                        <td><span class="badge @(item.IsPublished ? "on" : "off")">@(item.IsPublished ? "Publish" : "Draft")</span></td>
+                        <td class="actions">
+                            <a class="btn-secondary" href="/Admin/KasDetail/Edit/@item.Id">@(canEdit ? "Edit" : "Lihat")</a>
+                            @if (canEdit)
+                            {
+                                <form method="post" action="/Admin/KasDetail/Delete/@item.Id" onsubmit="return confirm('Hapus data ini?');">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn-danger" type="submit">Hapus</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="muted">Belum ada data kas.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

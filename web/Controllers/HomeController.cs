@@ -87,6 +87,14 @@ public class HomeController(AppDbContext db) : Controller
                 petugas = await db.JumatPetugas.AsNoTracking()
                     .FirstOrDefaultAsync(x => x.Tanggal == today);
             }
+            else
+            {
+                // Hari biasa: ambil catatan terbaru yang terisi (bukan sekadar baris atas kosong)
+                petugas = await db.JumatPetugas.AsNoTracking()
+                    .Where(x => x.Catatan != null && x.Catatan != "")
+                    .OrderByDescending(x => x.Tanggal)
+                    .FirstOrDefaultAsync();
+            }
         }
         catch
         {

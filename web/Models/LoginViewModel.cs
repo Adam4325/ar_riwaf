@@ -13,4 +13,7 @@ public class LoginViewModel
 
     public bool RememberMe { get; set; }
     public string? ReturnUrl { get; set; }
+
+    /// <summary>Token Cloudflare Turnstile (cf-turnstile-response).</summary>
+    public string? CfTurnstileResponse { get; set; }
 }

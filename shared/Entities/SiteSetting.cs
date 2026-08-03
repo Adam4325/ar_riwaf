@@ -15,5 +15,15 @@ public class SiteSetting
     public string NegaraShalat { get; set; } = "Indonesia";
     /// <summary>file_name audio adzan di uploads/adzan/</summary>
     public string? AdzanFile { get; set; }
+
+    /// <summary>Judul SEO (opsional). Kosong = NamaMasjid + Tagline.</summary>
+    public string? SeoTitle { get; set; }
+    /// <summary>Meta description untuk Google &amp; Open Graph.</summary>
+    public string? SeoDescription { get; set; }
+    /// <summary>Kata kunci dipisah koma (opsional).</summary>
+    public string? SeoKeywords { get; set; }
+    /// <summary>Base URL publik, contoh https://arroyuf.example.com (untuk sitemap &amp; canonical).</summary>
+    public string? CanonicalBaseUrl { get; set; }
+
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

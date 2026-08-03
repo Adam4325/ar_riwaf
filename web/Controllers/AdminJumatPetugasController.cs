@@ -17,7 +17,7 @@ public class AdminJumatPetugasController(AppDbContext db) : Controller
     public async Task<IActionResult> Index()
     {
         ViewData["Title"] = "Petugas Jumat";
-        ViewData["Subtitle"] = "Jadwal Imam, Bilal, dan Muadzin — tampil di Mode TV setiap hari Jumat";
+        ViewData["Subtitle"] = "Jumat: semua petugas di Mode TV · Hari biasa: hanya catatan baris teratas";
         ViewBag.CanEdit = CanEdit;
 
         var items = await db.JumatPetugas.AsNoTracking()

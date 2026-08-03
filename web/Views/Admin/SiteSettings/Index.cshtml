@@ -68,6 +68,36 @@
                     <input asp-for="CopyrightText" readonly="@(!canEdit)" />
                 </div>
             </div>
+
+            <h3 style="margin:1.5rem 0 .75rem;font-size:1.05rem">SEO &amp; Sitemap</h3>
+            <div class="form-grid">
+                <div class="full">
+                    <label asp-for="SeoTitle">SEO Title</label>
+                    <input asp-for="SeoTitle" maxlength="180" readonly="@(!canEdit)" placeholder="Kosong = Nama Masjid - Tagline" />
+                    <small>Judul di tab browser &amp; hasil Google (disarankan &le; 60 karakter).</small>
+                </div>
+                <div class="full">
+                    <label asp-for="SeoDescription">Meta Description</label>
+                    <textarea asp-for="SeoDescription" maxlength="320" rows="3" readonly="@(!canEdit)" placeholder="Kosong = Deskripsi Footer"></textarea>
+                    <small>Ringkasan untuk Google &amp; share sosial (disarankan &le; 155 karakter).</small>
+                </div>
+                <div class="full">
+                    <label asp-for="SeoKeywords">Keywords</label>
+                    <input asp-for="SeoKeywords" maxlength="255" readonly="@(!canEdit)" placeholder="masjid, jumat, donasi, …" />
+                    <small>Opsional, dipisah koma.</small>
+                </div>
+                <div class="full">
+                    <label asp-for="CanonicalBaseUrl">Canonical Base URL</label>
+                    <input asp-for="CanonicalBaseUrl" maxlength="255" readonly="@(!canEdit)" placeholder="https://domain-anda.com" />
+                    <small>URL publik tanpa slash di akhir. Dipakai sitemap.xml, robots.txt, dan Open Graph. Kosong = pakai host request.</small>
+                </div>
+            </div>
+            <p class="muted" style="margin-top:.75rem">
+                Cek: <a href="/sitemap" target="_blank">/sitemap</a> ·
+                <a href="/sitemap.xml" target="_blank">/sitemap.xml</a> ·
+                <a href="/robots.txt" target="_blank">/robots.txt</a>
+            </p>
+
             @if (canEdit)
             {
                 <div class="form-actions">

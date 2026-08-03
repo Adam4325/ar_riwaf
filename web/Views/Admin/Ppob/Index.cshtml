@@ -1,143 +1,177 @@
 @model AlRiwaf.Web.Controllers.AdminPpobVm
 @{
-    ViewData["Title"] = "PPOB Token PLN";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = ViewData["Title"] ?? "PPOB Token PLN";
     var canEdit = (bool)(ViewBag.CanEdit ?? false);
 }
 
 <style>
     .ppob-grid { display: grid; gap: 1.25rem; }
-    .ppob-card { background: #fff; border: 1px solid #e6eee9; border-radius: 14px; padding: 1rem 1.1rem; }
-    .ppob-card h2 { margin: 0 0 .75rem; font-size: 1.05rem; }
-    table.ppob { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    table.ppob th, table.ppob td { padding: .55rem .4rem; border-bottom: 1px solid #eef2f0; text-align: left; vertical-align: top; }
-    table.ppob th { color: #5b6b62; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
-    .badge { display: inline-block; padding: .15rem .45rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
-    .badge.ok { background: #e8f5ef; color: #0f6b4c; }
-    .badge.pending { background: #fff6e5; color: #a67c00; }
-    .badge.fail { background: #fdecea; color: #b42318; }
-    .inline-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-    .inline-form input[type=number], .inline-form input[type=text] { width: 110px; padding: .35rem .45rem; border: 1px solid #d5ddd8; border-radius: 8px; }
-    .hint { color: #5b6b62; font-size: .85rem; margin: 0 0 1rem; }
+    .ppob-hint { color: var(--muted, #5b6b62); font-size: .9rem; margin: 0 0 1rem; }
+    .ppob-table-wrap { overflow-x: auto; }
+    table.ppob-data { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    table.ppob-data th, table.ppob-data td {
+        padding: .75rem 1rem; border-bottom: 1px solid var(--line, #eef2f0);
+        text-align: left; vertical-align: top;
+    }
+    table.ppob-data th {
+        color: var(--muted, #5b6b62); font-size: .75rem;
+        text-transform: uppercase; letter-spacing: .04em; background: #f8fbf9;
+    }
+    table.ppob-data tr:last-child td { border-bottom: none; }
+    .ppob-badge {
+        display: inline-block; padding: .15rem .45rem; border-radius: 999px;
+        font-size: .72rem; font-weight: 700;
+    }
+    .ppob-badge.ok { background: #e8f5ef; color: #0f6b4c; }
+    .ppob-badge.pending { background: #fff6e5; color: #a67c00; }
+    .ppob-badge.fail { background: #fdecea; color: #b42318; }
+    .ppob-inline { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+    .ppob-inline input[type=number], .ppob-inline input[type=text] {
+        width: 110px; padding: .35rem .45rem; border: 1px solid #d5ddd8; border-radius: 8px; font: inherit;
+    }
 </style>
 
-<p class="hint">
+<p class="ppob-hint">
     Harga modal = biaya Digiflazz. Harga jual = yang dibayar user dari saldo wallet.
     Tanpa kredensial Digiflazz, API memakai mode stub (token demo).
 </p>
 
 <div class="ppob-grid">
-    <div class="ppob-card">
-        <h2>Produk Token PLN</h2>
-        <table class="ppob">
-            <thead>
-                <tr>
-                    <th>Nama</th>
-                    <th>SKU</th>
-                    <th>Modal</th>
-                    <th>Jual</th>
-                    <th>Margin</th>
-                    <th>Aktif</th>
-                    @if (canEdit) { <th></th> }
-                </tr>
-            </thead>
-            <tbody>
-            @foreach (var p in Model.Products)
-            {
-                <tr>
-                    <td>@p.Name<br /><small>@p.Nominal.ToString("N0")</small></td>
-                    @if (canEdit)
+    <div class="panel">
+        <div class="panel-head"><h2>Produk Token PLN</h2></div>
+        <div class="panel-body panel-body--table">
+            <div class="ppob-table-wrap table-wrap">
+                <table class="ppob-data">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>SKU</th>
+                            <th>Modal</th>
+                            <th>Jual</th>
+                            <th>Margin</th>
+                            <th>Aktif</th>
+                            @if (canEdit) { <th></th> }
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var p in Model.Products)
                     {
-                        <td colspan="5">
-                            <form class="inline-form" asp-action="UpdateProduct" asp-route-id="@p.Id" method="post">
-                                @Html.AntiForgeryToken()
-                                <input type="text" name="buyerSkuCode" value="@p.BuyerSkuCode" />
-                                <input type="number" step="1" name="costPrice" value="@((int)p.CostPrice)" />
-                                <input type="number" step="1" name="sellPrice" value="@((int)p.SellPrice)" />
-                                <label><input type="checkbox" name="isActive" value="true" @(p.IsActive ? "checked" : null) /> Aktif</label>
-                                <button type="submit" class="btn-primary" style="padding:.4rem .7rem">Simpan</button>
-                                <span style="color:#5b6b62;font-size:.8rem">Margin Rp @((p.SellPrice - p.CostPrice).ToString("N0"))</span>
-                            </form>
-                        </td>
+                        <tr>
+                            <td>
+                                <strong>@p.Name</strong>
+                                <div class="cell-sub">@p.Nominal.ToString("N0")</div>
+                            </td>
+                            @if (canEdit)
+                            {
+                                <td colspan="5">
+                                    <form class="ppob-inline" asp-action="UpdateProduct" asp-route-id="@p.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="text" name="buyerSkuCode" value="@p.BuyerSkuCode" title="SKU" />
+                                        <input type="number" step="1" name="costPrice" value="@((int)p.CostPrice)" title="Modal" />
+                                        <input type="number" step="1" name="sellPrice" value="@((int)p.SellPrice)" title="Jual" />
+                                        <label><input type="checkbox" name="isActive" value="true" @(p.IsActive ? "checked" : null) /> Aktif</label>
+                                        <button type="submit" class="btn-primary">Simpan</button>
+                                        <span class="cell-sub">Margin Rp @((p.SellPrice - p.CostPrice).ToString("N0"))</span>
+                                    </form>
+                                </td>
+                            }
+                            else
+                            {
+                                <td>@p.BuyerSkuCode</td>
+                                <td>Rp @p.CostPrice.ToString("N0")</td>
+                                <td>Rp @p.SellPrice.ToString("N0")</td>
+                                <td>Rp @((p.SellPrice - p.CostPrice).ToString("N0"))</td>
+                                <td>@(p.IsActive ? "Ya" : "Tidak")</td>
+                            }
+                        </tr>
                     }
-                    else
+                    @if (Model.Products.Count == 0)
                     {
-                        <td>@p.BuyerSkuCode</td>
-                        <td>Rp @p.CostPrice.ToString("N0")</td>
-                        <td>Rp @p.SellPrice.ToString("N0")</td>
-                        <td>Rp @((p.SellPrice - p.CostPrice).ToString("N0"))</td>
-                        <td>@(p.IsActive ? "Ya" : "Tidak")</td>
+                        <tr><td colspan="7" class="muted">Belum ada produk.</td></tr>
                     }
-                </tr>
-            }
-            </tbody>
-        </table>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <div class="ppob-card">
-        <h2>Transaksi Terbaru</h2>
-        <table class="ppob">
-            <thead>
-                <tr>
-                    <th>Waktu</th>
-                    <th>User</th>
-                    <th>Produk</th>
-                    <th>Pelanggan</th>
-                    <th>Status</th>
-                    <th>SN/Token</th>
-                    <th>Omzet</th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach (var t in Model.Transactions)
-            {
-                var badge = t.Status == "Success" ? "ok" : t.Status == "Pending" ? "pending" : "fail";
-                <tr>
-                    <td>@t.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
-                    <td>@t.AppUser.Username</td>
-                    <td>@t.Product.Name</td>
-                    <td>@t.CustomerName<br /><small>@t.CustomerNo</small></td>
-                    <td><span class="badge @badge">@t.Status</span></td>
-                    <td style="max-width:160px;word-break:break-all">@(t.Sn ?? "-")</td>
-                    <td>Rp @t.SellPrice.ToString("N0")</td>
-                </tr>
-            }
-            @if (!Model.Transactions.Any())
-            {
-                <tr><td colspan="7">Belum ada transaksi.</td></tr>
-            }
-            </tbody>
-        </table>
+    <div class="panel">
+        <div class="panel-head"><h2>Transaksi Terbaru</h2></div>
+        <div class="panel-body panel-body--table">
+            <div class="ppob-table-wrap table-wrap">
+                <table class="ppob-data">
+                    <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>User</th>
+                            <th>Produk</th>
+                            <th>Pelanggan</th>
+                            <th>Status</th>
+                            <th>SN/Token</th>
+                            <th>Omzet</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var t in Model.Transactions)
+                    {
+                        var badge = t.Status == "Success" ? "ok" : t.Status == "Pending" ? "pending" : "fail";
+                        <tr>
+                            <td>@t.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
+                            <td>@t.AppUser.Username</td>
+                            <td>@t.Product.Name</td>
+                            <td>
+                                @t.CustomerName
+                                <div class="cell-sub">@t.CustomerNo</div>
+                            </td>
+                            <td><span class="ppob-badge @badge">@t.Status</span></td>
+                            <td style="max-width:160px;word-break:break-all">@(t.Sn ?? "-")</td>
+                            <td>Rp @t.SellPrice.ToString("N0")</td>
+                        </tr>
+                    }
+                    @if (!Model.Transactions.Any())
+                    {
+                        <tr><td colspan="7" class="muted">Belum ada transaksi.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <div class="ppob-card">
-        <h2>Top-up VA Terbaru</h2>
-        <table class="ppob">
-            <thead>
-                <tr>
-                    <th>Waktu</th>
-                    <th>User</th>
-                    <th>VA</th>
-                    <th>Nominal</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach (var t in Model.TopUps)
-            {
-                var badge = t.Status == "Paid" ? "ok" : t.Status == "Pending" ? "pending" : "fail";
-                <tr>
-                    <td>@t.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
-                    <td>@t.AppUser.Username</td>
-                    <td>@t.VaNumber</td>
-                    <td>Rp @t.Amount.ToString("N0")</td>
-                    <td><span class="badge @badge">@t.Status</span></td>
-                </tr>
-            }
-            @if (!Model.TopUps.Any())
-            {
-                <tr><td colspan="5">Belum ada top-up.</td></tr>
-            }
-            </tbody>
-        </table>
+    <div class="panel">
+        <div class="panel-head"><h2>Top-up VA Terbaru</h2></div>
+        <div class="panel-body panel-body--table">
+            <div class="ppob-table-wrap table-wrap">
+                <table class="ppob-data">
+                    <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>User</th>
+                            <th>VA</th>
+                            <th>Nominal</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var t in Model.TopUps)
+                    {
+                        var badge = t.Status == "Paid" ? "ok" : t.Status == "Pending" ? "pending" : "fail";
+                        <tr>
+                            <td>@t.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")</td>
+                            <td>@t.AppUser.Username</td>
+                            <td>@t.VaNumber</td>
+                            <td>Rp @t.Amount.ToString("N0")</td>
+                            <td><span class="ppob-badge @badge">@t.Status</span></td>
+                        </tr>
+                    }
+                    @if (!Model.TopUps.Any())
+                    {
+                        <tr><td colspan="5" class="muted">Belum ada top-up.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>

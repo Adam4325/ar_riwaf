@@ -46,6 +46,9 @@ public static class DbSeeder
             CopyrightText = "© 2026 DKM Masjid Raya Al-Ikhlas. Seluruh Hak Cipta Dilindungi.",
             KotaShalat = "Jakarta",
             NegaraShalat = "Indonesia",
+            SeoTitle = "AL-IKHLAS - Masjid Raya | Portal Resmi",
+            SeoDescription = "Portal resmi Masjid Raya Al-Ikhlas: jadwal shalat, berita, donasi, dan informasi kegiatan jamaah.",
+            SeoKeywords = "masjid, al-ikhlas, jadwal shalat, donasi, portal masjid",
             UpdatedAt = now
         });
 
@@ -228,6 +231,7 @@ public static class DbSeeder
             new Menu { Judul = "Program & Kajian", Url = "/#kegiatan", Tipe = MenuTypes.Public, Urutan = 3, IsActive = true, CreatedAt = now, UpdatedAt = now },
             new Menu { Judul = "Laporan Kas", Url = "/#keuangan", Tipe = MenuTypes.Public, Urutan = 4, IsActive = true, CreatedAt = now, UpdatedAt = now },
             new Menu { Judul = "Portal", Url = "/Portal", Tipe = MenuTypes.Public, Urutan = 5, IsActive = true, CreatedAt = now, UpdatedAt = now },
+            new Menu { Judul = "Kepengurusan", Url = "/#kepengurusan", Tipe = MenuTypes.Public, Urutan = 6, IsActive = true, CreatedAt = now, UpdatedAt = now },
             new Menu { Judul = "Dashboard", Url = "/Admin", Tipe = MenuTypes.Admin, Urutan = 1, Icon = "home", IsActive = true, CreatedAt = now, UpdatedAt = now },
             new Menu { Judul = "Mode Display TV", Url = "/display", Tipe = MenuTypes.Admin, Urutan = 2, Icon = "tv", IsActive = true, CreatedAt = now, UpdatedAt = now },
             new Menu { Judul = "Pengaturan Situs", Url = "/Admin/SiteSettings", Tipe = MenuTypes.Admin, Urutan = 3, Icon = "settings", IsActive = true, CreatedAt = now, UpdatedAt = now },
@@ -547,5 +551,65 @@ public static class DbSeeder
             });
             await db.SaveChangesAsync();
         }
+    }
+
+    public static async Task SeedKepengurusanMenuAsync(AppDbContext db)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (await db.Menus.AnyAsync(m =>
+                m.Tipe == MenuTypes.Public &&
+                (m.Judul == "Kepengurusan" || m.Url.Contains("#kepengurusan"))))
+            return;
+
+        var portalUrutan = await db.Menus.AsNoTracking()
+            .Where(m => m.Tipe == MenuTypes.Public && m.Url == "/Portal")
+            .Select(m => (int?)m.Urutan)
+            .FirstOrDefaultAsync() ?? 5;
+
+        db.Menus.Add(new Menu
+        {
+            Judul = "Kepengurusan",
+            Url = "/#kepengurusan",
+            Tipe = MenuTypes.Public,
+            Urutan = portalUrutan + 1,
+            IsActive = true,
+            CreatedAt = now,
+            UpdatedAt = now
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Isi default SEO jika kolom masih kosong (instalasi lama).</summary>
+    public static async Task SeedSeoDefaultsAsync(AppDbContext db)
+    {
+        var setting = await db.SiteSettings.FirstOrDefaultAsync();
+        if (setting is null) return;
+
+        var changed = false;
+        if (string.IsNullOrWhiteSpace(setting.SeoTitle))
+        {
+            setting.SeoTitle = string.IsNullOrWhiteSpace(setting.Tagline)
+                ? setting.NamaMasjid
+                : $"{setting.NamaMasjid} - {setting.Tagline} | Portal Resmi";
+            changed = true;
+        }
+        if (string.IsNullOrWhiteSpace(setting.SeoDescription))
+        {
+            setting.SeoDescription = string.IsNullOrWhiteSpace(setting.DeskripsiFooter)
+                ? $"Portal resmi {setting.NamaMasjid}: jadwal shalat, berita, dan informasi jamaah."
+                : setting.DeskripsiFooter.Length > 160
+                    ? setting.DeskripsiFooter[..157] + "…"
+                    : setting.DeskripsiFooter;
+            changed = true;
+        }
+        if (string.IsNullOrWhiteSpace(setting.SeoKeywords))
+        {
+            setting.SeoKeywords = $"masjid, {setting.NamaMasjid}, jadwal shalat, donasi, portal masjid";
+            changed = true;
+        }
+
+        if (!changed) return;
+        setting.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync();
     }
 }

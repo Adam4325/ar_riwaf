@@ -2,6 +2,23 @@
 @{
     Layout = "~/Views/Shared/_PortalLayout.cshtml";
     ViewData["Title"] = Model.Judul;
+    var setting = (AlRiwaf.Data.Entities.SiteSetting)(ViewBag.Setting
+                  ?? new AlRiwaf.Data.Entities.SiteSetting { NamaMasjid = "AL-IKHLAS" });
+    var requestBase = $"{Context.Request.Scheme}://{Context.Request.Host.Value}";
+    var image = string.IsNullOrEmpty(Model.GambarFile) ? null : $"/uploads/berita/{Model.GambarFile}";
+    if (!string.IsNullOrEmpty(image) && !string.IsNullOrEmpty(AlRiwaf.Web.Models.SeoMetaVm.NormalizeBase(setting.CanonicalBaseUrl) ?? AlRiwaf.Web.Models.SeoMetaVm.NormalizeBase(requestBase)))
+    {
+        var baseUrl = AlRiwaf.Web.Models.SeoMetaVm.NormalizeBase(setting.CanonicalBaseUrl) ?? AlRiwaf.Web.Models.SeoMetaVm.NormalizeBase(requestBase)!;
+        image = baseUrl + image;
+    }
+    ViewData["Seo"] = AlRiwaf.Web.Models.SeoMetaVm.FromSetting(
+        setting,
+        requestBase,
+        $"/Portal/{Model.Id}",
+        titleOverride: $"{Model.Judul} · {setting.NamaMasjid}",
+        descriptionOverride: string.IsNullOrWhiteSpace(Model.Ringkasan) ? Model.Judul : Model.Ringkasan,
+        imageOverride: image,
+        ogType: "article");
 }
 
 <article class="max-w-3xl mx-auto">

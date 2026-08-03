@@ -14,7 +14,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/display-tv.css" asp-append-version="true" />
 </head>
-<body class="tv-body @(Model.IsJumat && petugas is not null ? "tv-jumat" : "")">
+<body class="tv-body @(Model.IsJumat ? "tv-jumat" : "")">
+    <div class="tv-mosque-bg" aria-hidden="true"></div>
     <div id="boot-overlay" class="boot-overlay @(Model.AutoStart ? "hidden" : "")">
         <div class="boot-card">
             <h1>@s.NamaMasjid</h1>
@@ -37,56 +38,91 @@
         </div>
     </header>
 
-    <main class="tv-main">
-        <section class="clock-panel">
-            <div id="tv-clock" class="clock">--:--:--</div>
-            <div id="tv-date" class="date">-</div>
-            <div id="tv-next" class="next-line">Memuat jadwal...</div>
-        </section>
-
-        @if (Model.IsJumat)
+    @{
+        var hasCatatan = petugas is not null && !string.IsNullOrWhiteSpace(petugas.Catatan);
+        string? ticker = null;
+        string tickerLabel = "Info";
+        if (Model.IsJumat)
         {
-            <section class="petugas-panel" aria-label="Petugas Jumat">
-                <div class="petugas-head">
-                    <span class="petugas-badge">Jumat</span>
-                    <h2>Petugas Shalat Jumat</h2>
-                </div>
-                @if (petugas is not null)
-                {
-                    <div class="petugas-grid">
-                        <div class="petugas-card">
-                            <span>Imam</span>
-                            <strong>@petugas.Imam</strong>
-                        </div>
-                        <div class="petugas-card">
-                            <span>Bilal</span>
-                            <strong>@petugas.Bilal</strong>
-                        </div>
-                        <div class="petugas-card">
-                            <span>Muadzin</span>
-                            <strong>@petugas.Muadzin</strong>
-                        </div>
-                    </div>
-                    if (!string.IsNullOrWhiteSpace(petugas.Catatan))
-                    {
-                        <p class="petugas-note">@petugas.Catatan</p>
-                    }
-                }
-                else
-                {
-                    <p class="petugas-empty">Petugas belum diatur di Admin · Petugas Jumat</p>
-                }
-            </section>
+            tickerLabel = "Jumat";
+            ticker = petugas is null
+                ? "Hari Jumat · Petugas belum diatur di Admin · Petugas Jumat"
+                : $"Petugas Jumat · Imam: {petugas.Imam} · Bilal: {petugas.Bilal} · Muadzin: {petugas.Muadzin}"
+                  + (hasCatatan ? $" · {petugas!.Catatan}" : "");
         }
+        else if (hasCatatan)
+        {
+            tickerLabel = "Catatan";
+            ticker = petugas!.Catatan!.Trim();
+        }
+        var hasTicker = !string.IsNullOrEmpty(ticker);
+        // Durasi: teks harus habis keluar dulu sebelum muncul lagi dari kanan
+        var tickerSeconds = hasTicker
+            ? Math.Clamp(10 + (ticker!.Length * 0.28), 16, 48)
+            : 20;
+    }
 
-        <section class="prayer-grid">
-            <div class="tv-card" id="tv-card-subuh" data-prayer="subuh"><span>Subuh</span><strong id="subuh">--:--</strong></div>
-            <div class="tv-card" id="tv-card-dzuhur" data-prayer="dzuhur"><span>Dzuhur</span><strong id="dzuhur">--:--</strong></div>
-            <div class="tv-card" id="tv-card-ashar" data-prayer="ashar"><span>Ashar</span><strong id="ashar">--:--</strong></div>
-            <div class="tv-card" id="tv-card-maghrib" data-prayer="maghrib"><span>Maghrib</span><strong id="maghrib">--:--</strong></div>
-            <div class="tv-card" id="tv-card-isya" data-prayer="isya"><span>Isya</span><strong id="isya">--:--</strong></div>
-        </section>
-    </main>
+    <div class="tv-shell @(hasTicker ? "has-ticker" : "")">
+        <main class="tv-main">
+            <section class="clock-panel">
+                <div id="tv-clock" class="clock">--:--:--</div>
+                <div id="tv-date" class="date">-</div>
+                <div id="tv-next" class="next-line">Memuat jadwal...</div>
+            </section>
+
+            @if (Model.IsJumat)
+            {
+                <section class="petugas-panel" aria-label="Petugas Jumat">
+                    <div class="petugas-head">
+                        <span class="petugas-badge">Jumat</span>
+                        <h2>Petugas Shalat Jumat</h2>
+                    </div>
+                    @if (petugas is not null)
+                    {
+                        <div class="petugas-grid">
+                            <div class="petugas-card">
+                                <span>Imam</span>
+                                <strong>@petugas.Imam</strong>
+                            </div>
+                            <div class="petugas-card">
+                                <span>Bilal</span>
+                                <strong>@petugas.Bilal</strong>
+                            </div>
+                            <div class="petugas-card">
+                                <span>Muadzin</span>
+                                <strong>@petugas.Muadzin</strong>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="petugas-empty">Petugas belum diatur di Admin · Petugas Jumat</p>
+                    }
+                </section>
+            }
+
+            <section class="prayer-grid">
+                <div class="tv-card" id="tv-card-subuh" data-prayer="subuh"><span>Subuh</span><strong id="subuh">--:--</strong></div>
+                <div class="tv-card" id="tv-card-dzuhur" data-prayer="dzuhur"><span>Dzuhur</span><strong id="dzuhur">--:--</strong></div>
+                <div class="tv-card" id="tv-card-ashar" data-prayer="ashar"><span>Ashar</span><strong id="ashar">--:--</strong></div>
+                <div class="tv-card" id="tv-card-maghrib" data-prayer="maghrib"><span>Maghrib</span><strong id="maghrib">--:--</strong></div>
+                <div class="tv-card" id="tv-card-isya" data-prayer="isya"><span>Isya</span><strong id="isya">--:--</strong></div>
+            </section>
+        </main>
+    </div>
+
+    @* Running text selalu di luar shell agar fixed ke bawah layar *@
+    @if (hasTicker)
+    {
+        <div class="tv-ticker" aria-label="@(Model.IsJumat ? "Info petugas Jumat" : "Catatan")">
+            <div class="tv-ticker-label">@tickerLabel</div>
+            <div class="tv-ticker-track">
+                <div class="tv-ticker-text" style="animation-duration: @(tickerSeconds.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))s">
+                    <span>@ticker</span>
+                </div>
+            </div>
+        </div>
+    }
 
     <div id="adzan-overlay" class="adzan-overlay hidden">
         <div class="adzan-arabic font-arabic">الله أكبر</div>

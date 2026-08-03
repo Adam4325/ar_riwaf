@@ -22,5 +22,7 @@ public static class DependencyInjection
         await DbSeeder.SeedPpobAsync(db);
         await DbSeeder.SeedRideAsync(db);
         await DbSeeder.SeedJumatPetugasAsync(db);
+        await DbSeeder.SeedKepengurusanMenuAsync(db);
+        await DbSeeder.SeedSeoDefaultsAsync(db);
     }
 }

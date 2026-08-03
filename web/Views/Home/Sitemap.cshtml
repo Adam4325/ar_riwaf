@@ -1,0 +1,36 @@
+@model List<AlRiwaf.Web.Controllers.SitemapEntry>
+@{
+    Layout = "~/Views/Shared/_PortalLayout.cshtml";
+    var setting = (AlRiwaf.Data.Entities.SiteSetting)ViewBag.Setting;
+}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight mb-2">Peta Situs</h1>
+    <p class="text-slate-600 mb-8">Daftar halaman publik @setting.NamaMasjid yang dapat diindeks mesin pencari.</p>
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <ul class="space-y-3">
+            @foreach (var u in Model)
+            {
+                var path = u.Loc;
+                try
+                {
+                    var uri = new Uri(u.Loc);
+                    path = uri.AbsolutePath;
+                    if (string.IsNullOrEmpty(path)) path = "/";
+                }
+                catch { /* keep full loc */ }
+                <li class="flex items-start gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                    <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                    <div>
+                        <a href="@path" class="font-semibold text-emerald-700 hover:text-emerald-800 transition">@path</a>
+                        <div class="text-xs text-slate-400 mt-0.5">@u.Loc</div>
+                    </div>
+                </li>
+            }
+        </ul>
+        <p class="mt-6 text-xs text-slate-400">
+            Versi XML untuk Google: <a class="text-emerald-600 underline" href="/sitemap.xml">/sitemap.xml</a>
+            · Robots: <a class="text-emerald-600 underline" href="/robots.txt">/robots.txt</a>
+        </p>
+    </div>
+</div>

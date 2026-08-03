@@ -80,6 +80,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.KotaShalat).HasMaxLength(100);
             e.Property(x => x.NegaraShalat).HasMaxLength(100);
             e.Property(x => x.AdzanFile).HasMaxLength(255);
+            e.Property(x => x.SeoTitle).HasMaxLength(180);
+            e.Property(x => x.SeoDescription).HasMaxLength(320);
+            e.Property(x => x.SeoKeywords).HasMaxLength(255);
+            e.Property(x => x.CanonicalBaseUrl).HasMaxLength(255);
         });
 
         modelBuilder.Entity<HeroSection>(e =>
