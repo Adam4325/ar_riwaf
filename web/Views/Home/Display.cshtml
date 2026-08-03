@@ -1,21 +1,23 @@
-@model AlRiwaf.Data.Entities.SiteSetting
+@model AlRiwaf.Web.Models.DisplayTvVm
 @{
     Layout = null;
-    var adzanUrl = string.IsNullOrEmpty(Model.AdzanFile) ? "/sounds/adzan.mp3" : $"/uploads/adzan/{Model.AdzanFile}";
+    var s = Model.Setting;
+    var adzanUrl = string.IsNullOrEmpty(s.AdzanFile) ? "/sounds/adzan.mp3" : $"/uploads/adzan/{s.AdzanFile}";
+    var petugas = Model.PetugasJumat;
 }
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Display TV · @Model.NamaMasjid</title>
+    <title>Display TV · @s.NamaMasjid</title>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/display-tv.css" asp-append-version="true" />
 </head>
-<body class="tv-body">
-    <div id="boot-overlay" class="boot-overlay">
+<body class="tv-body @(Model.IsJumat && petugas is not null ? "tv-jumat" : "")">
+    <div id="boot-overlay" class="boot-overlay @(Model.AutoStart ? "hidden" : "")">
         <div class="boot-card">
-            <h1>@Model.NamaMasjid</h1>
+            <h1>@s.NamaMasjid</h1>
             <p>Mode Display TV · Jadwal Shalat Realtime</p>
             <button type="button" id="btn-start" class="boot-btn">Mulai Display + Suara Adzan</button>
             <button type="button" id="btn-start-mute" class="boot-btn ghost">Mulai tanpa suara</button>
@@ -25,8 +27,8 @@
 
     <header class="tv-header">
         <div>
-            <div class="brand">@Model.NamaMasjid</div>
-            <div class="tag">@Model.Tagline · @Model.KotaShalat</div>
+            <div class="brand">@s.NamaMasjid</div>
+            <div class="tag">@s.Tagline · @s.KotaShalat</div>
         </div>
         <div class="header-actions">
             <button type="button" id="btn-sound" class="chip">Suara OFF</button>
@@ -41,6 +43,41 @@
             <div id="tv-date" class="date">-</div>
             <div id="tv-next" class="next-line">Memuat jadwal...</div>
         </section>
+
+        @if (Model.IsJumat)
+        {
+            <section class="petugas-panel" aria-label="Petugas Jumat">
+                <div class="petugas-head">
+                    <span class="petugas-badge">Jumat</span>
+                    <h2>Petugas Shalat Jumat</h2>
+                </div>
+                @if (petugas is not null)
+                {
+                    <div class="petugas-grid">
+                        <div class="petugas-card">
+                            <span>Imam</span>
+                            <strong>@petugas.Imam</strong>
+                        </div>
+                        <div class="petugas-card">
+                            <span>Bilal</span>
+                            <strong>@petugas.Bilal</strong>
+                        </div>
+                        <div class="petugas-card">
+                            <span>Muadzin</span>
+                            <strong>@petugas.Muadzin</strong>
+                        </div>
+                    </div>
+                    if (!string.IsNullOrWhiteSpace(petugas.Catatan))
+                    {
+                        <p class="petugas-note">@petugas.Catatan</p>
+                    }
+                }
+                else
+                {
+                    <p class="petugas-empty">Petugas belum diatur di Admin · Petugas Jumat</p>
+                }
+            </section>
+        }
 
         <section class="prayer-grid">
             <div class="tv-card" id="tv-card-subuh" data-prayer="subuh"><span>Subuh</span><strong id="subuh">--:--</strong></div>
@@ -61,9 +98,10 @@
 
     <script src="~/js/prayer-adzan.js" asp-append-version="true"></script>
     <script>
-        const city = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.KotaShalat));
-        const country = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.NegaraShalat));
+        const city = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.KotaShalat));
+        const country = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.NegaraShalat));
         const adzanUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(adzanUrl));
+        const autoStart = @Html.Raw(Model.AutoStart ? "true" : "false");
         const IQAMAH_MS = 10 * 60 * 1000;
 
         const boot = document.getElementById('boot-overlay');
@@ -83,12 +121,18 @@
         let iqamahEndsAt = null;
         let iqamahTimer = null;
         let audioCtx = null;
+        let closing = false;
+        let activePrayerId = null;
 
         function pad(n) { return String(n).padStart(2, '0'); }
         function formatMmSs(ms) {
             if (ms < 0) ms = 0;
             const total = Math.floor(ms / 1000);
             return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+        }
+        function dayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
         }
 
         function renderClock(d) {
@@ -108,7 +152,6 @@
             return audioCtx;
         }
 
-        /** Bunyi penanda singkat saat masuk waktu Iqamah (bukan adzan). */
         async function playIqamahChime() {
             if (!engine.soundEnabled) return;
             const ctx = getAudioCtx();
@@ -145,6 +188,20 @@
             iqamahEndsAt = null;
         }
 
+        function markClosedForPrayer(prayerId) {
+            if (!prayerId) return;
+            sessionStorage.setItem('alriwaf_tv_closed_' + dayKey() + '_' + prayerId, '1');
+        }
+
+        async function goHome(fromIqamah) {
+            if (closing) return;
+            closing = true;
+            stopIqamahCountdown();
+            if (fromIqamah && activePrayerId) markClosedForPrayer(activePrayerId);
+            try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+            window.location.href = '/';
+        }
+
         function tickIqamah() {
             if (!iqamahEndsAt) return;
             const left = iqamahEndsAt - Date.now();
@@ -159,11 +216,12 @@
             iqamahCount.classList.add('iqamah-now');
             stopIqamahCountdown();
             playIqamahChime();
-            setTimeout(() => overlay.classList.add('hidden'), 8000);
+            setTimeout(() => goHome(true), 5000);
         }
 
         function startIqamahCountdown(prayer) {
             stopIqamahCountdown();
+            activePrayerId = prayer.id;
             iqamahEndsAt = Date.now() + IQAMAH_MS;
             adzanTitle.textContent = `Adzan ${prayer.label}`;
             adzanSub.textContent = 'Menuju Iqamah';
@@ -172,12 +230,6 @@
             overlay.classList.remove('hidden');
             tickIqamah();
             iqamahTimer = setInterval(tickIqamah, 250);
-        }
-
-        async function goHome() {
-            stopIqamahCountdown();
-            try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
-            window.location.href = '/';
         }
 
         const engine = new PrayerAdzan({
@@ -217,7 +269,7 @@
         btnStart.addEventListener('click', () => startDisplay(true));
         btnStartMute.addEventListener('click', () => startDisplay(false));
         btnSound.addEventListener('click', () => engine.toggleSound());
-        btnClose.addEventListener('click', goHome);
+        btnClose.addEventListener('click', () => goHome(false));
         btnFs.addEventListener('click', async () => {
             if (!document.fullscreenElement) {
                 try { await document.documentElement.requestFullscreen(); } catch (_) {}
@@ -225,6 +277,11 @@
                 try { await document.exitFullscreen(); } catch (_) {}
             }
         });
+
+        if (autoStart) {
+            const preferSound = localStorage.getItem('alriwaf_tv_adzan_sound') === '1';
+            startDisplay(preferSound).catch(() => startDisplay(false));
+        }
     </script>
 </body>
 </html>

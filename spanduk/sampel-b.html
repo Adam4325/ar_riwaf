@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sampel B — Rumah Qur'an Al-Zain 2.5×1m</title>
+  <style>
+    @page { size: 2500mm 1000mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 2500mm; height: 1000mm; overflow: hidden;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .banner {
+      width: 2500mm; height: 1000mm; position: relative;
+      background:
+        linear-gradient(180deg, #fff8ee 0%, #ffffff 40%, #fff3e0 100%);
+      font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* soft waves top/bottom */
+    .wave-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 90mm;
+      background: radial-gradient(ellipse 40% 100% at 20% 0%, rgba(255,152,0,.2), transparent),
+                  radial-gradient(ellipse 35% 100% at 70% 0%, rgba(255,193,7,.18), transparent);
+    }
+    .leaf {
+      position: absolute; font-size: 70mm; opacity: .35; z-index: 1;
+    }
+    .l1 { left: 2%; bottom: 18%; color: #66bb6a; }
+    .l2 { right: 3%; bottom: 20%; color: #43a047; transform: scaleX(-1); }
+
+    .main {
+      position: relative; z-index: 2;
+      display: grid;
+      grid-template-columns: 0.7fr 1.55fr 1.35fr;
+      height: calc(1000mm - 115mm);
+      padding: 30mm 45mm 10mm;
+      gap: 25mm;
+      align-items: center;
+    }
+
+    .left { display: flex; flex-direction: column; align-items: center; gap: 20mm; }
+    .logo-rq { width: 360mm; height: auto; }
+    .logo-q { width: 200mm; height: auto; border-radius: 50%;
+              box-shadow: 0 4mm 12mm rgba(0,0,0,.16); }
+
+    .center { text-align: center; }
+    .t1 {
+      font-size: 52mm; font-weight: 800; color: #ef6c00; letter-spacing: 2.5mm;
+      transform: rotate(-2deg); display: inline-block;
+    }
+    .t2 {
+      display: block;
+      font-size: 130mm; font-weight: 900; color: #ef6c00; line-height: .9;
+      letter-spacing: 2mm; margin: 6mm 0 2mm;
+      -webkit-text-stroke: 2.5mm #fff;
+      paint-order: stroke fill;
+      text-shadow: 4mm 4mm 0 rgba(180,80,0,.25);
+    }
+    .t3 {
+      font-size: 40mm; font-weight: 800; color: #e65100; letter-spacing: 5mm;
+    }
+
+    .kids {
+      margin-top: 18mm;
+      font-size: 70mm;
+      letter-spacing: 8mm;
+      filter: saturate(1.1);
+    }
+
+    .right { display: flex; flex-direction: column; gap: 16mm; align-items: stretch; }
+
+    /* speech bubble info */
+    .info {
+      position: relative;
+      background: #fffef8;
+      border: 4.5mm solid #4e342e;
+      border-radius: 8mm;
+      padding: 24mm 28mm 22mm 30mm;
+      box-shadow: 5mm 5mm 0 rgba(0,0,0,.1);
+      clip-path: polygon(
+        6% 0%, 12% 5%, 20% 0%, 28% 6%, 36% 0%, 44% 5%, 52% 0%, 60% 6%, 68% 0%, 76% 5%, 84% 0%, 92% 6%, 100% 1%,
+        97% 14%, 100% 26%, 96% 38%, 100% 50%, 96% 62%, 100% 74%, 97% 86%, 100% 100%,
+        88% 96%, 78% 100%, 68% 95%, 58% 100%, 48% 95%, 38% 100%, 28% 95%, 18% 100%, 8% 96%, 0% 100%,
+        4% 85%, 0% 72%, 5% 60%, 0% 48%, 5% 36%, 0% 24%, 5% 12%, 0% 0%
+      );
+    }
+    .bulb {
+      position: absolute; top: -22mm; right: 24mm;
+      font-size: 52mm; z-index: 2;
+    }
+    .info ul { list-style: none; }
+    .info li {
+      font-size: 27mm; font-weight: 800; color: #3e2723;
+      line-height: 1.4; padding: 3mm 0 3mm 26mm; position: relative;
+    }
+    .info li::before {
+      content: "•"; position: absolute; left: 0; color: #3e2723; font-size: 30mm;
+    }
+
+    .cta {
+      display: flex; flex-direction: column; gap: 10mm;
+    }
+    .pill {
+      display: flex; align-items: center; gap: 14mm;
+      background: #fff;
+      border: 2.5mm solid #ff9800;
+      border-radius: 999mm;
+      padding: 10mm 22mm;
+      box-shadow: 0 3mm 8mm rgba(255,152,0,.2);
+    }
+    .dot {
+      width: 36mm; height: 36mm; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20mm; background: #66bb6a; color: #fff;
+    }
+    .dot.b { background: #ef5350; }
+    .dot.c { background: #42a5f5; }
+    .pill span {
+      font-size: 24mm; font-weight: 800; color: #e65100; line-height: 1.2;
+    }
+
+    .contact {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 105mm; z-index: 3;
+      background: #ffc107;
+      display: flex; align-items: center; justify-content: center; gap: 50mm;
+      padding: 0 45mm;
+      border-top: 3mm solid #ffb300;
+    }
+    .ci {
+      display: flex; align-items: center; gap: 12mm;
+      color: #4e342e; font-size: 27mm; font-weight: 800;
+    }
+    .sep { width: 3mm; height: 50mm; background: #e65100; opacity: .35; }
+    .ico {
+      width: 40mm; height: 40mm; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22mm; flex-shrink: 0;
+    }
+    .ico.loc { background: #e53935; color: #fff; }
+    .ico.tel { background: #43a047; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <div class="wave-top"></div>
+    <div class="leaf l1">🌿</div>
+    <div class="leaf l2">🌿</div>
+
+    <div class="main">
+      <div class="left">
+        <img class="logo-rq" src="logo-rq-alzain.png" alt="RQ Al-Zain" />
+        <img class="logo-q" src="logo-qiroati.png" alt="Qiroati" />
+      </div>
+
+      <div class="center">
+        <div class="t1">RUMAH QUR'AN</div>
+        <div class="t2">AL-ZAIN</div>
+        <div class="t3">SUKAMAKMUR</div>
+        <div class="kids">👧📖👦</div>
+      </div>
+
+      <div class="right">
+        <div class="info">
+          <div class="bulb">💡</div>
+          <ul>
+            <li>Metode Qiroati</li>
+            <li>Mulai usia 3,5 tahun</li>
+            <li>Bersedia mengikuti pembelajaran min 2 tahun</li>
+          </ul>
+        </div>
+
+        <div class="cta">
+          <div class="pill"><div class="dot">📖</div><span>Ayoo ngaji, gak bisa ngaji rugiii</span></div>
+          <div class="pill"><div class="dot b">❤</div><span>Ngaji yukk.. mumpung ada waktu</span></div>
+          <div class="pill"><div class="dot c">📵</div><span>Jangan HP melulu</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="ci"><div class="ico loc">📍</div><span>Perumahan Ciomas Hills Subsidi Blok J3 No. 3A</span></div>
+      <div class="sep"></div>
+      <div class="ci"><div class="ico tel">☎</div><span>089517445731</span></div>
+    </div>
+  </div>
+</body>
+</html>

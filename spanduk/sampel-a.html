@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sampel A — Rumah Qur'an Al-Zain 2.5×1m</title>
+  <style>
+    @page { size: 2500mm 1000mm; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 2500mm; height: 1000mm; overflow: hidden;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .banner {
+      width: 2500mm; height: 1000mm; position: relative;
+      background:
+        radial-gradient(ellipse 60% 50% at 15% 20%, rgba(255,180,40,.15), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 15%, rgba(255,100,50,.1), transparent 50%),
+        #ffffff;
+      font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+      overflow: hidden;
+    }
+    .star { position: absolute; color: #ffc107; opacity: .55; line-height: 1; }
+    .s1 { top: 5%; left: 32%; font-size: 26mm; }
+    .s2 { top: 10%; left: 58%; font-size: 16mm; }
+    .s3 { top: 6%; right: 28%; font-size: 20mm; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.75fr 1.7fr 1.15fr;
+      height: calc(1000mm - 120mm);
+      padding: 35mm 50mm 15mm;
+      gap: 30mm;
+      align-items: center;
+      position: relative; z-index: 2;
+    }
+    .logo-rq { width: 380mm; height: auto; display: block; margin: 0 auto; }
+    .logo-q { width: 220mm; height: auto; display: block; margin: 0 auto 20mm; border-radius: 50%;
+              box-shadow: 0 5mm 14mm rgba(0,0,0,.15); }
+
+    .brand { text-align: center; }
+    .brand .t1 {
+      font-size: 58mm; font-weight: 800; color: #e53935; letter-spacing: 2mm; line-height: 1;
+    }
+    .brand .t2 {
+      font-size: 140mm; font-weight: 900; color: #d32f2f; line-height: .92;
+      margin: 4mm 0; letter-spacing: 3mm;
+      text-shadow: 2mm 2mm 0 #fff, 3.5mm 3.5mm 0 rgba(0,0,0,.18);
+      -webkit-text-stroke: 1mm rgba(80,20,0,.2);
+    }
+    .brand .t3 {
+      font-size: 42mm; font-weight: 800; color: #e53935; letter-spacing: 5mm;
+    }
+    .slogans { margin-top: 22mm; display: flex; flex-direction: column; gap: 9mm; align-items: center; }
+    .slogan {
+      background: linear-gradient(90deg, #ff9800, #ffc107 50%, #ff9800);
+      color: #4a2800; font-size: 26mm; font-weight: 800;
+      padding: 9mm 26mm; border-radius: 12mm;
+      box-shadow: 0 3mm 0 #e69100; text-align: center; width: 100%; max-width: 980mm;
+    }
+    .slogan.big { font-size: 30mm; padding: 11mm 28mm; }
+
+    /* Spiky info bubble like sample */
+    .info-col { display: flex; flex-direction: column; align-items: center; gap: 18mm; }
+    .bubble-wrap { position: relative; width: 100%; max-width: 620mm; }
+    .bulb {
+      position: absolute; top: -18mm; right: 20mm; z-index: 3;
+      font-size: 48mm; filter: drop-shadow(0 2mm 3mm rgba(0,0,0,.15));
+    }
+    .bubble {
+      position: relative;
+      background: #fff;
+      border: 5mm solid #3e2723;
+      padding: 28mm 32mm 28mm 36mm;
+      clip-path: polygon(
+        8% 0%, 14% 4%, 22% 0%, 30% 5%, 38% 0%, 46% 4%, 54% 0%, 62% 5%, 70% 0%, 78% 4%, 86% 0%, 94% 5%, 100% 2%,
+        98% 12%, 100% 22%, 97% 32%, 100% 42%, 97% 52%, 100% 62%, 97% 72%, 100% 82%, 96% 92%, 100% 100%,
+        90% 97%, 82% 100%, 74% 96%, 66% 100%, 58% 97%, 50% 100%, 42% 96%, 34% 100%, 26% 97%, 18% 100%, 10% 96%, 0% 100%,
+        3% 88%, 0% 78%, 4% 68%, 0% 58%, 4% 48%, 0% 38%, 4% 28%, 0% 18%, 4% 8%, 0% 0%
+      );
+      box-shadow: 4mm 5mm 0 rgba(0,0,0,.12);
+    }
+    .bubble ul { list-style: none; }
+    .bubble li {
+      font-size: 28mm; font-weight: 800; color: #3e2723;
+      line-height: 1.35; padding: 4mm 0 4mm 28mm; position: relative;
+    }
+    .bubble li::before {
+      content: "•"; position: absolute; left: 0; top: 2mm;
+      font-size: 32mm; color: #3e2723;
+    }
+
+    .contact {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 110mm;
+      background: linear-gradient(90deg, #ffb300, #ffc107, #ffb300);
+      display: flex; align-items: center; justify-content: center; gap: 60mm;
+      padding: 0 50mm; z-index: 3;
+    }
+    .ci {
+      display: flex; align-items: center; gap: 14mm;
+      color: #4e342e; font-size: 28mm; font-weight: 800;
+    }
+    .ico {
+      width: 42mm; height: 42mm; border-radius: 50%; background: #6d4c41;
+      color: #ffc107; display: flex; align-items: center; justify-content: center;
+      font-size: 22mm; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <div class="star s1">★</div>
+    <div class="star s2">✦</div>
+    <div class="star s3">★</div>
+
+    <div class="grid">
+      <div>
+        <img class="logo-rq" src="logo-rq-alzain.png" alt="RQ Al-Zain" />
+      </div>
+
+      <div class="brand">
+        <div class="t1">RUMAH QUR'AN</div>
+        <div class="t2">AL-ZAIN</div>
+        <div class="t3">SUKAMAKMUR</div>
+        <div class="slogans">
+          <div class="slogan big">Ayoo ngaji, gak bisa ngaji rugiii</div>
+          <div class="slogan">Ngaji yukk.. mumpung ada waktu</div>
+          <div class="slogan">Jangan HP melulu</div>
+        </div>
+      </div>
+
+      <div class="info-col">
+        <img class="logo-q" src="logo-qiroati.png" alt="Qiroati" />
+        <div class="bubble-wrap">
+          <div class="bulb">💡</div>
+          <div class="bubble">
+            <ul>
+              <li>Metode Qiroati</li>
+              <li>Mulai usia 3,5 tahun</li>
+              <li>Bersedia mengikuti pembelajaran min 2 tahun</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="ci"><div class="ico">📍</div><span>Perumahan Ciomas Hills Subsidi Blok J3 No. 3A</span></div>
+      <div class="ci"><div class="ico">☎</div><span>089517445731</span></div>
+    </div>
+  </div>
+</body>
+</html>

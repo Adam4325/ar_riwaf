@@ -527,4 +527,25 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
     }
+
+    public static async Task SeedJumatPetugasAsync(AppDbContext db)
+    {
+        var now = DateTimeOffset.UtcNow;
+        if (!await db.Menus.AnyAsync(m => m.Url == "/Admin/JumatPetugas"))
+        {
+            var maxUrutan = await db.Menus.Where(m => m.Tipe == MenuTypes.Admin).MaxAsync(m => (int?)m.Urutan) ?? 0;
+            db.Menus.Add(new Menu
+            {
+                Judul = "Petugas Jumat",
+                Url = "/Admin/JumatPetugas",
+                Tipe = MenuTypes.Admin,
+                Urutan = maxUrutan + 1,
+                Icon = "users",
+                IsActive = true,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
+            await db.SaveChangesAsync();
+        }
+    }
 }

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spanduk Rumah Qur'an Al-Zain — 2.5m × 1m</title>
+  <style>
+    @page {
+      size: 2500mm 1000mm;
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 2500mm;
+      height: 1000mm;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .banner {
+      width: 2500mm;
+      height: 1000mm;
+      position: relative;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(255, 200, 80, 0.18), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 25%, rgba(255, 140, 0, 0.12), transparent 50%),
+        linear-gradient(180deg, #fffaf3 0%, #ffffff 45%, #fff6e8 100%);
+      font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+      color: #c45a00;
+      overflow: hidden;
+    }
+
+    .deco-star {
+      position: absolute;
+      color: #ffc107;
+      font-size: 28mm;
+      opacity: 0.55;
+      line-height: 1;
+    }
+    .s1 { top: 6%; left: 28%; }
+    .s2 { top: 12%; left: 62%; font-size: 18mm; }
+    .s3 { top: 8%; right: 22%; font-size: 22mm; }
+    .s4 { bottom: 22%; left: 8%; font-size: 16mm; opacity: 0.4; }
+
+    .curve {
+      position: absolute;
+      border: 3.5mm solid transparent;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .c1 {
+      width: 420mm; height: 220mm;
+      top: -40mm; left: 38%;
+      border-top-color: rgba(230, 57, 40, 0.35);
+      border-right-color: rgba(46, 160, 80, 0.25);
+      transform: rotate(-8deg);
+    }
+    .c2 {
+      width: 380mm; height: 180mm;
+      top: -20mm; right: 18%;
+      border-top-color: rgba(46, 160, 80, 0.3);
+      border-left-color: rgba(230, 57, 40, 0.2);
+      transform: rotate(12deg);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 0.85fr 2.1fr 0.85fr;
+      align-items: center;
+      height: calc(1000mm - 145mm);
+      padding: 40mm 55mm 20mm;
+      gap: 40mm;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-rq {
+      width: 420mm;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4mm 8mm rgba(200, 90, 0, 0.15));
+    }
+
+    .logo-qiroati {
+      width: 280mm;
+      height: auto;
+      object-fit: contain;
+      border-radius: 50%;
+      box-shadow: 0 6mm 18mm rgba(0, 0, 0, 0.18);
+    }
+
+    .brand {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand .line1 {
+      font-size: 72mm;
+      font-weight: 800;
+      letter-spacing: 2mm;
+      color: #e53935;
+      line-height: 1;
+      transform: perspective(800px) rotateX(8deg);
+      text-shadow: 1.5mm 2mm 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .brand .line2 {
+      font-size: 155mm;
+      font-weight: 900;
+      letter-spacing: 4mm;
+      color: #d32f2f;
+      line-height: 0.92;
+      margin: 8mm 0 4mm;
+      text-shadow:
+        2mm 2mm 0 #fff,
+        3.5mm 3.5mm 0 rgba(0, 0, 0, 0.2);
+      -webkit-text-stroke: 1.2mm rgba(80, 20, 0, 0.25);
+    }
+
+    .brand .line3 {
+      font-size: 48mm;
+      font-weight: 800;
+      letter-spacing: 6mm;
+      color: #e53935;
+      line-height: 1;
+    }
+
+    .slogans {
+      margin-top: 28mm;
+      display: flex;
+      flex-direction: column;
+      gap: 10mm;
+      width: 100%;
+      max-width: 1100mm;
+    }
+
+    .slogan {
+      background: linear-gradient(90deg, #ffc107 0%, #ffca28 50%, #ffc107 100%);
+      color: #5d3a00;
+      font-size: 28mm;
+      font-weight: 800;
+      padding: 10mm 28mm;
+      border-radius: 14mm;
+      text-align: center;
+      box-shadow: 0 3mm 0 #e6a800, 0 5mm 12mm rgba(0, 0, 0, 0.08);
+      line-height: 1.15;
+    }
+
+    .slogan.main {
+      font-size: 34mm;
+      background: linear-gradient(90deg, #ff9800 0%, #ffc107 45%, #ff9800 100%);
+      color: #4a2800;
+      padding: 12mm 32mm;
+    }
+
+    .contact {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 130mm;
+      background: linear-gradient(90deg, #ffb300, #ffc107 40%, #ffca28 60%, #ffb300);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 70mm;
+      padding: 0 60mm;
+      z-index: 3;
+      box-shadow: 0 -4mm 16mm rgba(0, 0, 0, 0.08);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 16mm;
+      color: #4e342e;
+      font-size: 32mm;
+      font-weight: 800;
+    }
+
+    .icon {
+      width: 48mm;
+      height: 48mm;
+      border-radius: 50%;
+      background: #6d4c41;
+      color: #ffc107;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26mm;
+      flex-shrink: 0;
+    }
+
+    .kids {
+      position: absolute;
+      bottom: 145mm;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0.08;
+      font-size: 80mm;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <div class="deco-star s1">★</div>
+    <div class="deco-star s2">✦</div>
+    <div class="deco-star s3">★</div>
+    <div class="deco-star s4">✧</div>
+    <div class="curve c1"></div>
+    <div class="curve c2"></div>
+
+    <div class="row">
+      <div class="logo-wrap">
+        <img class="logo-rq" src="logo-rq-alzain.png" alt="RQ Al-Zain" />
+      </div>
+
+      <div class="brand">
+        <div class="line1">RUMAH QUR'AN</div>
+        <div class="line2">AL-ZAIN</div>
+        <div class="line3">SUKAMAKMUR</div>
+
+        <div class="slogans">
+          <div class="slogan main">Ayoo ngaji, gak bisa ngaji rugiii</div>
+          <div class="slogan">Ngaji yukk.. mumpung ada waktu</div>
+          <div class="slogan">Jangan HP melulu</div>
+        </div>
+      </div>
+
+      <div class="logo-wrap">
+        <img class="logo-qiroati" src="logo-qiroati.png" alt="Qiroati" />
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="contact-item">
+        <div class="icon">📍</div>
+        <span>Perumahan Ciomas Hills Subsidi Blok J3 No. 3A</span>
+      </div>
+      <div class="contact-item">
+        <div class="icon">☎</div>
+        <span>089517445731</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

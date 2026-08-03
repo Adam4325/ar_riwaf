@@ -16,4 +16,6 @@ android/.dart_tool/
 android/build/
 android/.flutter-plugins-dependencies
 tools/pgsql/
+tools/pgsql-client/
+dumps/
 *.log

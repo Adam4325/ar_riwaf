@@ -1,0 +1,53 @@
+@model AlRiwaf.Data.Entities.JumatPetugas
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+    var isEdit = Model.Id > 0;
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>@(isEdit ? "Edit" : "Tambah") Petugas Jumat</h2>
+        <a class="btn-ghost" href="/Admin/JumatPetugas">Kembali</a>
+    </div>
+    <div class="panel-body">
+        <form method="post" action="@(isEdit ? $"/Admin/JumatPetugas/Edit/{Model.Id}" : "/Admin/JumatPetugas/Create")" class="form-grid">
+            @Html.AntiForgeryToken()
+            <div class="full">
+                <label>Tanggal Jumat</label>
+                @if (canEdit)
+                {
+                    <input type="date" name="Tanggal" value="@Model.Tanggal.ToString("yyyy-MM-dd")" required />
+                }
+                else
+                {
+                    <input type="date" value="@Model.Tanggal.ToString("yyyy-MM-dd")" disabled />
+                }
+                <div class="cell-sub">Harus jatuh pada hari Jumat.</div>
+                @Html.ValidationMessage("Tanggal")
+            </div>
+            <div>
+                <label>Imam</label>
+                <input type="text" name="Imam" value="@Model.Imam" maxlength="150" required @(canEdit ? null : "disabled") />
+            </div>
+            <div>
+                <label>Bilal</label>
+                <input type="text" name="Bilal" value="@Model.Bilal" maxlength="150" required @(canEdit ? null : "disabled") />
+            </div>
+            <div>
+                <label>Muadzin</label>
+                <input type="text" name="Muadzin" value="@Model.Muadzin" maxlength="150" required @(canEdit ? null : "disabled") />
+            </div>
+            <div class="full">
+                <label>Catatan (opsional)</label>
+                <textarea name="Catatan" maxlength="500" @(canEdit ? null : "disabled")>@Model.Catatan</textarea>
+            </div>
+            @if (canEdit)
+            {
+                <div class="full form-actions">
+                    <button class="btn-primary" type="submit">Simpan</button>
+                    <a class="btn-ghost" href="/Admin/JumatPetugas">Batal</a>
+                </div>
+            }
+        </form>
+    </div>
+</div>

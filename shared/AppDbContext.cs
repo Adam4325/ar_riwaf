@@ -41,6 +41,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RideLocationPing> RideLocationPings => Set<RideLocationPing>();
     public DbSet<RideInfak> RideInfaks => Set<RideInfak>();
     public DbSet<LastPosition> LastPositions => Set<LastPosition>();
+    public DbSet<JumatPetugas> JumatPetugas => Set<JumatPetugas>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -430,6 +431,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Speed).HasColumnName("speed");
             e.HasIndex(x => new { x.DriverId, x.GpsTime });
             e.HasIndex(x => new { x.OrderId, x.GpsTime });
+        });
+
+        modelBuilder.Entity<JumatPetugas>(e =>
+        {
+            e.ToTable("jumat_petugas");
+            e.Property(x => x.Imam).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Bilal).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Muadzin).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Catatan).HasMaxLength(500);
+            e.HasIndex(x => x.Tanggal).IsUnique();
         });
     }
 }

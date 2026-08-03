@@ -362,6 +362,21 @@
                     if (label) label.textContent = name;
                 });
                 syncSoundBtn(state.soundEnabled);
+
+                // Auto Mode TV: 10 menit sebelum sholat berikutnya
+                if (state.next?.at) {
+                    const ms = state.next.at - state.now;
+                    const d = new Date();
+                    const day = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                    const closedKey = 'alriwaf_tv_closed_' + day + '_' + state.next.id;
+                    const openedKey = 'alriwaf_tv_opened_' + day + '_' + state.next.id;
+                    if (ms > 0 && ms <= 10 * 60 * 1000
+                        && !sessionStorage.getItem(closedKey)
+                        && !sessionStorage.getItem(openedKey)) {
+                        sessionStorage.setItem(openedKey, '1');
+                        window.location.href = '/display?auto=1';
+                    }
+                }
             },
             onAdzan(prayer) {
                 banner.classList.remove('hidden');

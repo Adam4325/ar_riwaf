@@ -90,9 +90,12 @@ body.tv-body {
 .tv-main {
     height: calc(100vh - 88px);
     display: grid;
-    grid-template-rows: 1.1fr 1fr;
-    gap: 1.25rem;
+    grid-template-rows: 1.15fr auto 0.95fr;
+    gap: 1rem;
     padding: 0 2rem 1.5rem;
+}
+body.tv-body:not(.tv-jumat) .tv-main {
+    grid-template-rows: 1.1fr 1fr;
 }
 .clock-panel {
     display: grid;
@@ -101,6 +104,7 @@ body.tv-body {
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 28px;
+    min-height: 0;
 }
 .clock {
     font-size: clamp(4rem, 12vw, 8.5rem);
@@ -155,6 +159,77 @@ body.tv-body {
 }
 .tv-card.now span, .tv-card.now strong { color: #1a1400; }
 
+.petugas-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 1rem 1.35rem 1.15rem;
+    min-height: 0;
+}
+.petugas-head {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .85rem;
+}
+.petugas-head h2 {
+    margin: 0;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-weight: 800;
+    letter-spacing: .02em;
+}
+.petugas-badge {
+    display: inline-block;
+    background: var(--amber);
+    color: #1a1400;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .28rem .65rem;
+    border-radius: 999px;
+}
+.petugas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .85rem;
+}
+.petugas-card {
+    background: rgba(0,0,0,.18);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: .85rem 1rem;
+    text-align: center;
+}
+.petugas-card span {
+    display: block;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .35rem;
+}
+.petugas-card strong {
+    display: block;
+    font-size: clamp(1.05rem, 2.2vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1.25;
+}
+.petugas-note {
+    margin: .75rem 0 0;
+    color: var(--muted);
+    font-size: .9rem;
+    text-align: center;
+}
+.petugas-empty {
+    margin: 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: .95rem;
+    padding: .5rem 0;
+}
+
 .adzan-overlay {
     position: fixed; inset: 0; z-index: 40;
     display: grid; place-content: center; text-align: center;
@@ -200,6 +275,7 @@ body.tv-body {
 
 @media (max-width: 900px) {
     .prayer-grid { grid-template-columns: repeat(2, 1fr); }
-    .tv-main { height: auto; min-height: calc(100vh - 88px); overflow: auto; }
+    .petugas-grid { grid-template-columns: 1fr; }
+    .tv-main { height: auto; min-height: calc(100vh - 88px); overflow: auto; grid-template-rows: auto; }
     body.tv-body { overflow: auto; }
 }

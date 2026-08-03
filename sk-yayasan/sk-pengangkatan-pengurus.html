@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SK Pengangkatan Pengurus — Yayasan Al-Zain</title>
+  <style>
+    @page { size: A4; margin: 18mm 18mm 18mm 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.45;
+      color: #111;
+      background: #e8e8e8;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 16px auto;
+      padding: 18mm 18mm 20mm;
+      background: #fff;
+      box-shadow: 0 4px 24px rgba(0,0,0,.12);
+    }
+    .kop {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .kop img {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+    }
+    .kop-text { text-align: center; }
+    .kop-text h1 {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15.5pt;
+      font-weight: 800;
+      letter-spacing: .02em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+    .kop-text p {
+      margin: .2rem 0 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.35;
+    }
+    .garis {
+      margin: 10px 0 18px;
+      border: 0;
+      border-top: 3px solid #111;
+      border-bottom: 1px solid #111;
+      height: 5px;
+    }
+    .judul { text-align: center; margin: 0 0 14px; }
+    .judul h2 {
+      margin: 0;
+      font-size: 14pt;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-decoration: underline;
+    }
+    .judul .badan {
+      margin: 4px 0 0;
+      font-weight: 700;
+      font-size: 12pt;
+      text-transform: uppercase;
+    }
+    .judul .nomor { margin: 6px 0 0; font-size: 12pt; }
+    .judul .tentang {
+      margin: 10px 0 0;
+      font-size: 12pt;
+    }
+    .judul .tentang strong {
+      display: block;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+    .pembuka { margin: 0 0 12px; text-align: justify; }
+    .section { margin: 0 0 10px; }
+    .section > .label {
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    ol.poin {
+      margin: 0;
+      padding-left: 1.35rem;
+    }
+    ol.poin li {
+      margin: 0 0 4px;
+      text-align: justify;
+      padding-left: .15rem;
+    }
+    .memutuskan {
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: .08em;
+      margin: 14px 0 10px;
+      font-size: 12.5pt;
+      page-break-before: always;
+      break-before: page;
+    }
+    .menetapkan { font-weight: 700; margin: 0 0 6px; }
+    .poin-tetap { margin: 0 0 8px; text-align: justify; }
+    .poin-tetap .k { font-weight: 700; }
+    table.pengurus {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 10px;
+      font-size: 12pt;
+    }
+    table.pengurus td {
+      padding: 3px 0;
+      vertical-align: top;
+    }
+    table.pengurus td.jab { width: 28%; }
+    table.pengurus td.sep { width: 18px; text-align: center; }
+    .alamat {
+      margin: 10px 0 0;
+      text-align: justify;
+    }
+    .ttd-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 28px;
+    }
+    .ttd {
+      width: 280px;
+      text-align: center;
+      position: relative;
+    }
+    .ttd .meta { text-align: left; margin-bottom: 8px; }
+    .ttd .meta table { border-collapse: collapse; font-size: 12pt; }
+    .ttd .meta td { padding: 1px 0; vertical-align: top; }
+    .ttd .meta td.l { width: 110px; }
+    .ttd .meta td.s { width: 14px; text-align: center; }
+    .ttd .jabatan { margin: 10px 0 0; font-weight: 700; }
+    .ttd .sign-area {
+      position: relative;
+      min-height: 118px;
+      margin: 6px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ttd .stempel-img {
+      position: static;
+      width: 118px;
+      height: auto;
+      opacity: .95;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .ttd .nama {
+      font-weight: 700;
+      text-decoration: underline;
+      margin: 0;
+      position: relative;
+      z-index: 2;
+    }
+    .aksi {
+      max-width: 210mm;
+      margin: 12px auto 0;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .aksi button {
+      border: 0;
+      background: #0B4F8C;
+      color: #fff;
+      padding: .65rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .aksi button:hover { background: #083a66; }
+    @media print {
+      body { background: #fff; }
+      .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; }
+      .aksi { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aksi">
+    <button type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <div class="page">
+    <header class="kop">
+      <img src="logo-al-zain.png" alt="Logo Yayasan Al-Zain" />
+      <div class="kop-text">
+        <h1>Yayasan Pendidikan dan Sosial<br />Al-Zain</h1>
+        <p>SK Pendirian Yayasan · Bidang Pendidikan dan Sosial</p>
+        <p>Sekretariat : Desa Sukamakmur, Ciomas, Kabupaten Bogor<br />
+          Perumahan Ciomas Hills Blok J2 No. 3A · Kode Pos 16610</p>
+      </div>
+    </header>
+    <hr class="garis" />
+
+    <div class="judul">
+      <h2>SURAT KEPUTUSAN</h2>
+      <p class="badan">Dewan Pembina Yayasan Pendidikan dan Sosial Al-Zain</p>
+      <p class="nomor">Nomor : 001/SK/YAZ/VII/2026</p>
+      <p class="tentang">
+        Tentang
+        <strong>Pengangkatan Pengurus Yayasan Pendidikan dan Sosial Al-Zain<br />Periode 2026 – 2027</strong>
+      </p>
+    </div>
+
+    <p class="pembuka">
+      Dewan Pembina Yayasan Pendidikan dan Sosial Al-Zain dengan senantiasa mengharap ridho Allah Swt.,
+    </p>
+
+    <div class="section">
+      <p class="label">Menimbang :</p>
+      <ol class="poin" type="1">
+        <li>bahwa dalam rangka melaksanakan kegiatan Yayasan Pendidikan dan Sosial Al-Zain diperlukan susunan pengurus yang sah dan bertanggung jawab;</li>
+        <li>bahwa untuk tertib administrasi dan kepastian hukum organisasi, perlu ditetapkan pengangkatan pengurus Yayasan;</li>
+        <li>bahwa berdasarkan pertimbangan sebagaimana dimaksud pada angka 1 dan angka 2, perlu menetapkan Surat Keputusan tentang Pengangkatan Pengurus Yayasan Pendidikan dan Sosial Al-Zain.</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <p class="label">Mengingat :</p>
+      <ol class="poin" type="1">
+        <li>Undang-Undang Nomor 28 Tahun 2004 tentang Perubahan atas Undang-Undang Nomor 16 Tahun 2001 tentang Yayasan;</li>
+        <li>Peraturan Pemerintah Nomor 2 Tahun 2013 tentang Perubahan atas Peraturan Pemerintah Nomor 63 Tahun 2008 tentang Pelaksanaan Undang-Undang tentang Yayasan;</li>
+        <li>Anggaran Dasar dan Anggaran Rumah Tangga (AD/ART) Yayasan Pendidikan dan Sosial Al-Zain.</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <p class="label">Memperhatikan :</p>
+      <ol class="poin" type="1">
+        <li>Hasil rapat Dewan Pembina Yayasan Pendidikan dan Sosial Al-Zain tanggal 26 Juli 2026 mengenai susunan pengurus Yayasan.</li>
+      </ol>
+    </div>
+
+    <p class="memutuskan">MEMUTUSKAN :</p>
+    <p class="menetapkan">Menetapkan :</p>
+
+    <p class="poin-tetap">
+      <span class="k">Pertama :</span>
+      Mengangkat nama-nama sebagaimana tercantum di bawah ini untuk menjadi Pengurus Yayasan Pendidikan dan Sosial Al-Zain periode 2026 – 2027, dengan susunan sebagai berikut:
+    </p>
+
+    <table class="pengurus">
+      <tr>
+        <td class="jab">Pembina</td>
+        <td class="sep">:</td>
+        <td>Adam Sumarna, S.Kom</td>
+      </tr>
+      <tr>
+        <td class="jab">Ketua Yayasan</td>
+        <td class="sep">:</td>
+        <td>Asep Suhendar, M.Pd.I</td>
+      </tr>
+      <tr>
+        <td class="jab">Sekretaris</td>
+        <td class="sep">:</td>
+        <td>Devin</td>
+      </tr>
+      <tr>
+        <td class="jab">Bendahara</td>
+        <td class="sep">:</td>
+        <td>Kurdian Arigoro</td>
+      </tr>
+      <tr>
+        <td class="jab">Anggota</td>
+        <td class="sep">:</td>
+        <td>Arif Fadilah</td>
+      </tr>
+    </table>
+
+    <p class="poin-tetap">
+      <span class="k">Kedua :</span>
+      Pengurus Yayasan di dalam melaksanakan tugas mengacu pada AD/ART Yayasan Pendidikan dan Sosial Al-Zain.
+    </p>
+
+    <p class="poin-tetap">
+      <span class="k">Ketiga :</span>
+      Keputusan ini mulai berlaku sejak tanggal ditetapkan dan apabila di kemudian hari terdapat kekeliruan akan diadakan perbaikan sebagaimana mestinya.
+    </p>
+
+    <p class="alamat">
+      <strong>Alamat Yayasan :</strong>
+      Desa Sukamakmur, Ciomas, Kabupaten Bogor, Perumahan Ciomas Hills Blok J2 No. 3A.
+    </p>
+
+    <div class="ttd-wrap">
+      <div class="ttd">
+        <div class="meta">
+          <table>
+            <tr>
+              <td class="l">Ditetapkan di</td>
+              <td class="s">:</td>
+              <td>Bogor</td>
+            </tr>
+            <tr>
+              <td class="l">Pada tanggal</td>
+              <td class="s">:</td>
+              <td>26 Juli 2026</td>
+            </tr>
+          </table>
+        </div>
+        <p class="jabatan">Ketua Yayasan,</p>
+        <div class="sign-area">
+          <img class="stempel-img" src="stempel-al-zain.png" alt="Stempel Yayasan Al-Zain" />
+        </div>
+        <p class="nama">Asep Suhendar, M.Pd.I</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

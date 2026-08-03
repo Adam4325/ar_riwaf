@@ -71,20 +71,35 @@ public class HomeController(AppDbContext db) : Controller
 
     [HttpGet("/display")]
     [HttpGet("/Home/Display")]
-    public async Task<IActionResult> Display()
+    public async Task<IActionResult> Display([FromQuery] bool auto = false)
     {
         SiteSetting setting;
+        JumatPetugas? petugas = null;
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var isJumat = today.DayOfWeek == DayOfWeek.Friday;
+
         try
         {
             setting = await db.SiteSettings.AsNoTracking().FirstOrDefaultAsync()
                       ?? new SiteSetting { NamaMasjid = "AL-IKHLAS", Tagline = "Masjid Raya", KotaShalat = "Jakarta", NegaraShalat = "Indonesia" };
+            if (isJumat)
+            {
+                petugas = await db.JumatPetugas.AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Tanggal == today);
+            }
         }
         catch
         {
             setting = new SiteSetting { NamaMasjid = "AL-IKHLAS", Tagline = "Masjid Raya", KotaShalat = "Jakarta", NegaraShalat = "Indonesia" };
         }
 
-        return View(setting);
+        return View(new DisplayTvVm
+        {
+            Setting = setting,
+            PetugasJumat = petugas,
+            IsJumat = isJumat,
+            AutoStart = auto
+        });
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
