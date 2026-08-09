@@ -11,6 +11,12 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddAlRiwafData(connectionString);
 builder.Services.AddScoped<FileUploadService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<PrayerTimesService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("AlRiwaf-Web/1.0");
+});
 builder.Services.AddSingleton<IAuthorizationHandler, CanEditHandler>();
 
 builder.Services.Configure<AlRiwaf.Web.Options.CloudflareTurnstileOptions>(

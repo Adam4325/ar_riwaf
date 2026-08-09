@@ -1,5 +1,6 @@
 using AlRiwaf.Data;
 using AlRiwaf.Data.Entities;
+using AlRiwaf.Web.Models;
 using AlRiwaf.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,11 +16,12 @@ public class AdminProgramsController(AppDbContext db, FileUploadService uploads)
         string.Equals(User.FindFirst("level_akses")?.Value, AccessLevels.Edit, StringComparison.OrdinalIgnoreCase);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
         ViewBag.CanEdit = CanEdit;
-        var items = await db.Programs.OrderBy(p => p.Urutan).ToListAsync();
-        return View("~/Views/Admin/Programs/Index.cshtml", items);
+        var paged = await db.Programs.OrderBy(p => p.Urutan).ToPagedAsync(page);
+        this.SetPager(paged);
+        return View("~/Views/Admin/Programs/Index.cshtml", paged.Items);
     }
 
     [HttpGet("Create")]

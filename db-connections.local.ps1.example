@@ -1,0 +1,7 @@
+# Copy this file to: db-connections.local.ps1
+# db-connections.local.ps1 is gitignored — jangan commit password.
+
+$DbConnections = @{
+    local = "Host=127.0.0.1;Port=5432;Database=alriwaf;Username=postgres;SSL Mode=Disable;Timeout=30"
+    prod  = "Host=YOUR_PROD_HOST;Port=5432;Database=YOUR_DB;Username=YOUR_USER;Password=YOUR_PASSWORD;SSL Mode=Prefer;Timeout=60"
+}

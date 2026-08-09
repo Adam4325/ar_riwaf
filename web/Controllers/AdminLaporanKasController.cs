@@ -1,5 +1,6 @@
 using AlRiwaf.Data;
 using AlRiwaf.Data.Entities;
+using AlRiwaf.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,14 +15,15 @@ public class AdminLaporanKasController(AppDbContext db) : Controller
         string.Equals(User.FindFirst("level_akses")?.Value, AccessLevels.Edit, StringComparison.OrdinalIgnoreCase);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
         ViewBag.CanEdit = CanEdit;
-        var items = await db.LaporanKas
+        var paged = await db.LaporanKas
             .OrderByDescending(k => k.PeriodeTahun)
             .ThenByDescending(k => k.PeriodeBulan)
-            .ToListAsync();
-        return View("~/Views/Admin/LaporanKas/Index.cshtml", items);
+            .ToPagedAsync(page);
+        this.SetPager(paged);
+        return View("~/Views/Admin/LaporanKas/Index.cshtml", paged.Items);
     }
 
     [HttpGet("Create")]

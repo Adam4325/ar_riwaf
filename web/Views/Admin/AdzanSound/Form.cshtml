@@ -1,0 +1,43 @@
+@model AlRiwaf.Data.Entities.AdzanSound
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var canEdit = (bool)(ViewBag.CanEdit ?? false);
+    var isEdit = Model.Id > 0;
+}
+<div class="panel">
+    <div class="panel-head">
+        <h2>@(isEdit ? "Edit" : "Tambah") Suara Adzan</h2>
+        <a class="btn-ghost" href="/Admin/AdzanSound">Kembali</a>
+    </div>
+    <div class="panel-body">
+        <form method="post" action="@(isEdit ? $"/Admin/AdzanSound/Edit/{Model.Id}" : "/Admin/AdzanSound/Create")" enctype="multipart/form-data" class="form-grid">
+            @Html.AntiForgeryToken()
+            <div class="full">
+                <label>Nama</label>
+                <input type="text" name="Nama" value="@Model.Nama" maxlength="150" required @(canEdit ? null : "disabled") placeholder="Alarm Adzan Default" />
+            </div>
+            <div class="full">
+                <label>Source Path</label>
+                <input type="text" name="SourcePath" value="@Model.SourcePath" maxlength="255" @(canEdit ? null : "disabled") placeholder="/sounds/alarm_adzan.mp3" />
+                <div class="cell-sub">Path publik di wwwroot, contoh <code>/sounds/alarm_adzan.mp3</code></div>
+            </div>
+            <div class="full">
+                <label>Atau upload file audio (opsional)</label>
+                <input type="file" name="audioFile" accept="audio/*" disabled="@(!canEdit)" />
+                <div class="cell-sub">Jika diisi, path otomatis jadi <code>/uploads/adzan/…</code></div>
+            </div>
+            <div class="full checkbox">
+                <input type="hidden" name="IsEnabled" value="false" />
+                <input type="checkbox" name="IsEnabled" value="true" id="IsEnabled" @(Model.IsEnabled ? "checked" : null) @(canEdit ? null : "disabled") />
+                <label for="IsEnabled">Enabled (aktifkan suara ini; yang lain otomatis disable)</label>
+            </div>
+            @if (canEdit)
+            {
+                <div class="full form-actions">
+                    <button class="btn-primary" type="submit">Simpan</button>
+                    <a class="btn-ghost" href="/Admin/AdzanSound">Batal</a>
+                </div>
+            }
+        </form>
+    </div>
+</div>

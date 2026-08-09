@@ -1,0 +1,68 @@
+@{
+    var currentPage = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+    var totalCount = (int)(ViewBag.TotalCount ?? 0);
+    var pageSize = (int)(ViewBag.PageSize ?? 15);
+    var basePath = (string)(ViewBag.PagerPath ?? ViewContext.HttpContext.Request.Path.Value ?? "");
+    var query = ViewContext.HttpContext.Request.Query
+        .Where(kv => !string.Equals(kv.Key, "page", StringComparison.OrdinalIgnoreCase))
+        .SelectMany(kv => kv.Value.Select(v => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(v ?? "")}"))
+        .ToList();
+
+    string UrlFor(int p)
+    {
+        var parts = new List<string>(query) { "page=" + p };
+        return $"{basePath}?{string.Join("&", parts)}";
+    }
+}
+@if (totalCount > 0)
+{
+    <div class="pager">
+        <span class="pager-info">Menampilkan halaman @currentPage dari @totalPages · @totalCount data · @pageSize/halaman</span>
+        <div class="pager-nav">
+            @if (currentPage > 1)
+            {
+                <a class="btn-ghost" href="@UrlFor(currentPage - 1)">‹ Prev</a>
+            }
+            else
+            {
+                <span class="btn-ghost disabled">‹ Prev</span>
+            }
+
+            @{
+                var start = Math.Max(1, currentPage - 2);
+                var end = Math.Min(totalPages, currentPage + 2);
+                if (start > 1)
+                {
+                    <a class="btn-ghost" href="@UrlFor(1)">1</a>
+                    if (start > 2) { <span class="pager-ellipsis">…</span> }
+                }
+                for (var i = start; i <= end; i++)
+                {
+                    if (i == currentPage)
+                    {
+                        <span class="btn-secondary pager-current">@i</span>
+                    }
+                    else
+                    {
+                        <a class="btn-ghost" href="@UrlFor(i)">@i</a>
+                    }
+                }
+                if (end < totalPages)
+                {
+                    if (end < totalPages - 1) { <span class="pager-ellipsis">…</span> }
+                    <a class="btn-ghost" href="@UrlFor(totalPages)">@totalPages</a>
+                }
+            }
+
+            @if (currentPage < totalPages)
+            {
+                <a class="btn-ghost" href="@UrlFor(currentPage + 1)">Next ›</a>
+            }
+            else
+            {
+                <span class="btn-ghost disabled">Next ›</span>
+            }
+        </div>
+    </div>
+}

@@ -22,7 +22,7 @@ public class SiteSetting
     public string? SeoDescription { get; set; }
     /// <summary>Kata kunci dipisah koma (opsional).</summary>
     public string? SeoKeywords { get; set; }
-    /// <summary>Base URL publik, contoh https://arroyuf.example.com (untuk sitemap &amp; canonical).</summary>
+    /// <summary>Base URL publik, contoh https://royyuf.example.com (untuk sitemap &amp; canonical).</summary>
     public string? CanonicalBaseUrl { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;

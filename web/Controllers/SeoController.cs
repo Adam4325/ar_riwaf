@@ -51,7 +51,7 @@ public class SeoController(AppDbContext db) : Controller
     public async Task<IActionResult> SitemapHtml()
     {
         var setting = await db.SiteSettings.AsNoTracking().FirstOrDefaultAsync()
-                      ?? new SiteSetting { NamaMasjid = "AL-IKHLAS", Tagline = "Masjid Raya" };
+                      ?? new SiteSetting { NamaMasjid = "Jami Royyuf", Tagline = "Masjid Jami Ciomas Hills" };
         var baseUrl = await ResolveBaseUrlAsync(setting);
         var urls = await BuildUrlsAsync(baseUrl);
         var menus = await db.Menus.AsNoTracking()

@@ -42,6 +42,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RideInfak> RideInfaks => Set<RideInfak>();
     public DbSet<LastPosition> LastPositions => Set<LastPosition>();
     public DbSet<JumatPetugas> JumatPetugas => Set<JumatPetugas>();
+    public DbSet<AdzanSound> AdzanSounds => Set<AdzanSound>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -445,6 +446,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Muadzin).HasMaxLength(150).IsRequired();
             e.Property(x => x.Catatan).HasMaxLength(500);
             e.HasIndex(x => x.Tanggal).IsUnique();
+        });
+
+        modelBuilder.Entity<AdzanSound>(e =>
+        {
+            e.ToTable("adzan_sounds");
+            e.Property(x => x.Nama).HasMaxLength(150).IsRequired();
+            e.Property(x => x.SourcePath).HasMaxLength(255).IsRequired();
+            e.HasIndex(x => x.IsEnabled);
         });
     }
 }

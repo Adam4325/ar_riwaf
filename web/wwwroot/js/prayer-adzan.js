@@ -79,6 +79,15 @@
         this._beep = createBeepFallback();
         this._timer = null;
         this._fetchTimer = null;
+
+        // Jadwal awal dari server-render (hindari "Memuat jadwal..." lama)
+        if (options.initialTimings && typeof options.initialTimings === 'object') {
+            this.timings = {};
+            PRAYERS.forEach(p => {
+                const v = options.initialTimings[p.id];
+                this.timings[p.id] = (v && String(v).substring(0, 5)) || '--:--';
+            });
+        }
     }
 
     PrayerAdzan.prototype.enableSound = async function () {
@@ -108,13 +117,44 @@
     };
 
     PrayerAdzan.prototype.fetchTimes = async function () {
-        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(this.city)}&country=${encodeURIComponent(this.country)}&method=11`;
-        const response = await fetch(url);
-        const data = await response.json();
-        const t = data.data.timings;
+        const localUrl = `/api/prayer-times?city=${encodeURIComponent(this.city)}&country=${encodeURIComponent(this.country)}&_=${Date.now()}`;
+        let timingsMap = null;
+
+        try {
+            const response = await fetch(localUrl, { cache: 'no-store' });
+            if (response.ok) {
+                const data = await response.json();
+                const t = data.timings || {};
+                timingsMap = {
+                    subuh: t.subuh,
+                    dzuhur: t.dzuhur,
+                    ashar: t.ashar,
+                    maghrib: t.maghrib,
+                    isya: t.isya
+                };
+            }
+        } catch (_) { /* fallback below */ }
+
+        // Fallback langsung ke Aladhan jika proxy gagal
+        if (!timingsMap) {
+            try {
+                const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(this.city)}&country=${encodeURIComponent(this.country)}&method=11`;
+                const response = await fetch(url);
+                const data = await response.json();
+                const t = data.data.timings;
+                timingsMap = {};
+                PRAYERS.forEach(p => {
+                    timingsMap[p.id] = (t[p.key] || '').substring(0, 5);
+                });
+            } catch (_) {
+                this.onUpdate(this.getState());
+                throw new Error('Gagal memuat jadwal shalat');
+            }
+        }
+
         this.timings = {};
         PRAYERS.forEach(p => {
-            this.timings[p.id] = (t[p.key] || '').substring(0, 5);
+            this.timings[p.id] = (timingsMap[p.id] || '--:--').substring(0, 5);
         });
         this.onUpdate(this.getState());
     };
@@ -189,7 +229,12 @@
     };
 
     PrayerAdzan.prototype.start = async function () {
-        await this.fetchTimes();
+        if (this.timings) this.onUpdate(this.getState());
+        try {
+            await this.fetchTimes();
+        } catch (_) {
+            if (!this.timings) throw _;
+        }
         this._tick();
         this._timer = setInterval(() => this._tick(), 1000);
         this._fetchTimer = setInterval(() => this.fetchTimes().catch(() => {}), 60 * 60 * 1000);

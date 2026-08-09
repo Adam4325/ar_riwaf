@@ -1,5 +1,6 @@
 using AlRiwaf.Data;
 using AlRiwaf.Data.Entities;
+using AlRiwaf.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ public class AdminRideController(AppDbContext db) : Controller
         string.Equals(User.FindFirst("level_akses")?.Value, AccessLevels.Edit, StringComparison.OrdinalIgnoreCase);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index([FromQuery] string? status)
+    public async Task<IActionResult> Index([FromQuery] string? status, [FromQuery] int page = 1)
     {
         ViewBag.CanEdit = CanEdit;
         ViewBag.StatusFilter = status;
@@ -27,7 +28,7 @@ public class AdminRideController(AppDbContext db) : Controller
         if (!string.IsNullOrWhiteSpace(status))
             driversQuery = driversQuery.Where(d => d.Status == status);
 
-        var drivers = await driversQuery
+        var driversPaged = await driversQuery
             .OrderByDescending(d => d.CreatedAt)
             .Select(d => new AdminDriverRow(
                 d.AppUserId,
@@ -41,7 +42,8 @@ public class AdminRideController(AppDbContext db) : Controller
                 d.Vehicle != null ? d.Vehicle.NomorPolisi : null,
                 d.CreatedAt,
                 d.ApprovedAt))
-            .ToListAsync();
+            .ToPagedAsync(page);
+        this.SetPager(driversPaged);
 
         var fare = await db.RideFareRules.AsNoTracking().OrderBy(f => f.Id).FirstOrDefaultAsync();
         var recentRides = await db.RideOrders.AsNoTracking()
@@ -55,7 +57,7 @@ public class AdminRideController(AppDbContext db) : Controller
                 r.Infak != null ? r.Infak.Amount : null))
             .ToListAsync();
 
-        return View("~/Views/Admin/Ride/Index.cshtml", new AdminRideVm(drivers, fare, recentRides));
+        return View("~/Views/Admin/Ride/Index.cshtml", new AdminRideVm(driversPaged.Items, fare, recentRides));
     }
 
     [HttpPost("Approve/{id:int}")]

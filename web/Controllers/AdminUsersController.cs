@@ -15,11 +15,12 @@ public class AdminUsersController(AppDbContext db) : Controller
         string.Equals(User.FindFirst("level_akses")?.Value, AccessLevels.Edit, StringComparison.OrdinalIgnoreCase);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
         ViewBag.CanEdit = CanEdit;
-        var items = await db.Users.OrderBy(u => u.Username).ToListAsync();
-        return View("~/Views/Admin/Users/Index.cshtml", items);
+        var paged = await db.Users.OrderBy(u => u.Username).ToPagedAsync(page);
+        this.SetPager(paged);
+        return View("~/Views/Admin/Users/Index.cshtml", paged.Items);
     }
 
     [HttpGet("Create")]

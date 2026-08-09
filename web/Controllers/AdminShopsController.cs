@@ -1,5 +1,6 @@
 using AlRiwaf.Data;
 using AlRiwaf.Data.Entities;
+using AlRiwaf.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ public class AdminShopsController(AppDbContext db) : Controller
         string.Equals(User.FindFirst("level_akses")?.Value, AccessLevels.Edit, StringComparison.OrdinalIgnoreCase);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index([FromQuery] string? status)
+    public async Task<IActionResult> Index([FromQuery] string? status, [FromQuery] int page = 1)
     {
         ViewBag.CanEdit = CanEdit;
         ViewBag.StatusFilter = status;
@@ -26,15 +27,16 @@ public class AdminShopsController(AppDbContext db) : Controller
         if (!string.IsNullOrWhiteSpace(status))
             query = query.Where(s => s.Status == status);
 
-        var items = await query
+        var paged = await query
             .OrderByDescending(s => s.CreatedAt)
             .Select(s => new ShopListItem(
                 s.Id, s.NamaToko, s.Alamat, s.Status, s.CatatanAdmin,
                 s.Owner.NamaLengkap, s.Owner.Username, s.Owner.Telepon,
                 s.Products.Count, s.CreatedAt))
-            .ToListAsync();
+            .ToPagedAsync(page);
+        this.SetPager(paged);
 
-        return View("~/Views/Admin/Shops/Index.cshtml", items);
+        return View("~/Views/Admin/Shops/Index.cshtml", paged.Items);
     }
 
     [HttpGet("Detail/{id:int}")]

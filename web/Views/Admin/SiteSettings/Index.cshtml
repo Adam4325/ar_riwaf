@@ -44,16 +44,9 @@
                     <input asp-for="NegaraShalat" readonly="@(!canEdit)" />
                 </div>
                 <div class="full">
-                    <label>Audio Adzan (mp3/wav — file_name)</label>
+                    <label>Audio Adzan (legacy upload)</label>
                     <input type="file" name="adzanFile" accept="audio/*" disabled="@(!canEdit)" />
-                    @if (!string.IsNullOrEmpty(Model.AdzanFile))
-                    {
-                        <small>Saat ini: @Model.AdzanFile · dipakai di halaman depan & Mode TV</small>
-                    }
-                    else
-                    {
-                        <small>Belum diupload — sistem pakai nada fallback /sounds/adzan.mp3 jika ada</small>
-                    }
+                    <small>Lebih baik kelola di <a href="/Admin/AdzanSound">Admin · Suara Adzan</a> (IsEnabled + source path). Sample: <code>/sounds/alarm_adzan.mp3</code></small>
                 </div>
                 <div class="full">
                     <label asp-for="DeskripsiFooter">Deskripsi Footer</label>

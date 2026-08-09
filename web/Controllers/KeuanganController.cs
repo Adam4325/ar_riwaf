@@ -18,7 +18,7 @@ public class KeuanganController(AppDbContext db) : Controller
             (startDate, endDate) = (endDate, startDate);
 
         var setting = await db.SiteSettings.AsNoTracking().FirstOrDefaultAsync()
-                      ?? new SiteSetting { NamaMasjid = "AL-IKHLAS", Tagline = "Masjid Raya" };
+                      ?? new SiteSetting { NamaMasjid = "Jami Royyuf", Tagline = "Masjid Jami Ciomas Hills" };
 
         var rows = await db.KasDetails.AsNoTracking()
             .Where(k => k.IsPublished && k.Tanggal >= startDate && k.Tanggal <= endDate)

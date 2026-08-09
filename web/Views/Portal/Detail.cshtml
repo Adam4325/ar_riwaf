@@ -3,7 +3,7 @@
     Layout = "~/Views/Shared/_PortalLayout.cshtml";
     ViewData["Title"] = Model.Judul;
     var setting = (AlRiwaf.Data.Entities.SiteSetting)(ViewBag.Setting
-                  ?? new AlRiwaf.Data.Entities.SiteSetting { NamaMasjid = "AL-IKHLAS" });
+                  ?? new AlRiwaf.Data.Entities.SiteSetting { NamaMasjid = "Jami Royyuf" });
     var requestBase = $"{Context.Request.Scheme}://{Context.Request.Host.Value}";
     var image = string.IsNullOrEmpty(Model.GambarFile) ? null : $"/uploads/berita/{Model.GambarFile}";
     if (!string.IsNullOrEmpty(image) && !string.IsNullOrEmpty(AlRiwaf.Web.Models.SeoMetaVm.NormalizeBase(setting.CanonicalBaseUrl) ?? AlRiwaf.Web.Models.SeoMetaVm.NormalizeBase(requestBase)))

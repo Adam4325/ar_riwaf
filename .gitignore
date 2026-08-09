@@ -5,6 +5,8 @@
 *.suo
 appsettings.*.local.json
 security.md
+db-connections.local.ps1
+*.local.ps1
 web/wwwroot/uploads/**
 !web/wwwroot/uploads/.gitkeep
 .idea/

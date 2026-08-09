@@ -1,6 +1,7 @@
 using System.Globalization;
 using AlRiwaf.Data;
 using AlRiwaf.Data.Entities;
+using AlRiwaf.Web.Models;
 using AlRiwaf.Web.Services;
 using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +18,7 @@ public class AdminKasDetailController(AppDbContext db, FileUploadService uploads
         string.Equals(User.FindFirst("level_akses")?.Value, AccessLevels.Edit, StringComparison.OrdinalIgnoreCase);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? tipe = null)
+    public async Task<IActionResult> Index(string? tipe = null, [FromQuery] int page = 1)
     {
         ViewBag.CanEdit = CanEdit;
         ViewBag.Tipe = tipe;
@@ -25,8 +26,9 @@ public class AdminKasDetailController(AppDbContext db, FileUploadService uploads
         if (!string.IsNullOrWhiteSpace(tipe))
             q = q.Where(k => k.Tipe == tipe);
 
-        var items = await q.OrderByDescending(k => k.Tanggal).ThenByDescending(k => k.Id).ToListAsync();
-        return View("~/Views/Admin/KasDetail/Index.cshtml", items);
+        var paged = await q.OrderByDescending(k => k.Tanggal).ThenByDescending(k => k.Id).ToPagedAsync(page);
+        this.SetPager(paged);
+        return View("~/Views/Admin/KasDetail/Index.cshtml", paged.Items);
     }
 
     [HttpGet("Create")]

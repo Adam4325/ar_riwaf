@@ -2,7 +2,6 @@
 @{
     Layout = null;
     var s = Model.Setting;
-    var adzanUrl = string.IsNullOrEmpty(s.AdzanFile) ? "/sounds/adzan.mp3" : $"/uploads/adzan/{s.AdzanFile}";
     var petugas = Model.PetugasJumat;
 }
 <!DOCTYPE html>
@@ -16,20 +15,11 @@
 </head>
 <body class="tv-body @(Model.IsJumat ? "tv-jumat" : "")">
     <div class="tv-mosque-bg" aria-hidden="true"></div>
-    <div id="boot-overlay" class="boot-overlay @(Model.AutoStart ? "hidden" : "")">
-        <div class="boot-card">
-            <h1>@s.NamaMasjid</h1>
-            <p>Mode Display TV · Jadwal Shalat Realtime</p>
-            <button type="button" id="btn-start" class="boot-btn">Mulai Display + Suara Adzan</button>
-            <button type="button" id="btn-start-mute" class="boot-btn ghost">Mulai tanpa suara</button>
-            <a class="boot-link" href="/">Kembali ke Home</a>
-        </div>
-    </div>
 
     <header class="tv-header">
         <div>
             <div class="brand">@s.NamaMasjid</div>
-            <div class="tag">@s.Tagline · @s.KotaShalat</div>
+            <div class="tag">@s.Tagline</div>
         </div>
         <div class="header-actions">
             <button type="button" id="btn-sound" class="chip">Suara OFF</button>
@@ -39,7 +29,8 @@
     </header>
 
     @{
-        var hasCatatan = petugas is not null && !string.IsNullOrWhiteSpace(petugas.Catatan);
+        var runningCatatan = Model.RunningCatatan?.Trim();
+        var hasCatatan = !string.IsNullOrWhiteSpace(runningCatatan);
         string? ticker = null;
         string tickerLabel = "Info";
         if (Model.IsJumat)
@@ -48,12 +39,12 @@
             ticker = petugas is null
                 ? "Hari Jumat · Petugas belum diatur di Admin · Petugas Jumat"
                 : $"Petugas Jumat · Imam: {petugas.Imam} · Bilal: {petugas.Bilal} · Muadzin: {petugas.Muadzin}"
-                  + (hasCatatan ? $" · {petugas!.Catatan}" : "");
+                  + (hasCatatan ? $" · {runningCatatan}" : "");
         }
         else if (hasCatatan)
         {
             tickerLabel = "Catatan";
-            ticker = petugas!.Catatan!.Trim();
+            ticker = runningCatatan;
         }
         var hasTicker = !string.IsNullOrEmpty(ticker);
         // Durasi: teks harus habis keluar dulu sebelum muncul lagi dari kanan
@@ -62,7 +53,7 @@
             : 20;
     }
 
-    <div class="tv-shell @(hasTicker ? "has-ticker" : "")">
+    <div id="tv-shell" class="tv-shell @(hasTicker ? "has-ticker" : "")">
         <main class="tv-main">
             <section class="clock-panel">
                 <div id="tv-clock" class="clock">--:--:--</div>
@@ -111,24 +102,20 @@
         </main>
     </div>
 
-    @* Running text selalu di luar shell agar fixed ke bawah layar *@
-    @if (hasTicker)
-    {
-        <div class="tv-ticker" aria-label="@(Model.IsJumat ? "Info petugas Jumat" : "Catatan")">
-            <div class="tv-ticker-label">@tickerLabel</div>
-            <div class="tv-ticker-track">
-                <div class="tv-ticker-text" style="animation-duration: @(tickerSeconds.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))s">
-                    <span>@ticker</span>
-                </div>
+    <div id="tv-ticker" class="tv-ticker" aria-label="@(Model.IsJumat ? "Info petugas Jumat" : "Catatan")" style="@(hasTicker ? null : "display:none")">
+        <div id="tv-ticker-label" class="tv-ticker-label">@tickerLabel</div>
+        <div class="tv-ticker-track">
+            <div id="tv-ticker-text" class="tv-ticker-text" style="animation-duration: @(tickerSeconds.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))s">
+                <span id="tv-ticker-span">@(ticker ?? "")</span>
             </div>
         </div>
-    }
+    </div>
 
     <div id="adzan-overlay" class="adzan-overlay hidden">
         <div class="adzan-arabic font-arabic">الله أكبر</div>
         <div id="adzan-title" class="adzan-title">Waktu Adzan</div>
         <div id="adzan-sub" class="adzan-sub">Menuju Iqamah</div>
-        <div id="iqamah-count" class="iqamah-count">10:00</div>
+        <div id="iqamah-count" class="iqamah-count">@(Model.IsJumat ? "10:00" : "05:00")</div>
         <div class="iqamah-label">menit menuju Iqamah</div>
     </div>
 
@@ -136,13 +123,14 @@
     <script>
         const city = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.KotaShalat));
         const country = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.NegaraShalat));
-        const adzanUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(adzanUrl));
-        const autoStart = @Html.Raw(Model.AutoStart ? "true" : "false");
-        const IQAMAH_MS = 10 * 60 * 1000;
+        const adzanUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AdzanUrl));
+        const soundFromDb = @Html.Raw(Model.SoundEnabled ? "true" : "false");
+        const isJumat = @Html.Raw(Model.IsJumat ? "true" : "false");
+        // Jumat: 10 menit menuju iqamah · selain Jumat: 5 menit
+        const IQAMAH_MS = (isJumat ? 10 : 5) * 60 * 1000;
+        const IQAMAH_START_LABEL = isJumat ? '10:00' : '05:00';
+        const POST_IQAMAH_MS = 10 * 60 * 1000;
 
-        const boot = document.getElementById('boot-overlay');
-        const btnStart = document.getElementById('btn-start');
-        const btnStartMute = document.getElementById('btn-start-mute');
         const btnSound = document.getElementById('btn-sound');
         const btnFs = document.getElementById('btn-fs');
         const btnClose = document.getElementById('btn-close');
@@ -155,6 +143,7 @@
         const iqamahCount = document.getElementById('iqamah-count');
 
         let iqamahEndsAt = null;
+        let postCloseAt = null;
         let iqamahTimer = null;
         let audioCtx = null;
         let closing = false;
@@ -222,6 +211,7 @@
                 iqamahTimer = null;
             }
             iqamahEndsAt = null;
+            postCloseAt = null;
         }
 
         function markClosedForPrayer(prayerId) {
@@ -239,29 +229,42 @@
         }
 
         function tickIqamah() {
-            if (!iqamahEndsAt) return;
-            const left = iqamahEndsAt - Date.now();
-            if (left > 0) {
-                adzanSub.textContent = 'Menuju Iqamah';
-                iqamahCount.textContent = formatMmSs(left);
-                iqamahCount.classList.remove('iqamah-now');
+            if (iqamahEndsAt) {
+                const left = iqamahEndsAt - Date.now();
+                if (left > 0) {
+                    adzanSub.textContent = 'Menuju Iqamah';
+                    iqamahCount.textContent = formatMmSs(left);
+                    iqamahCount.classList.remove('iqamah-now');
+                    return;
+                }
+                iqamahEndsAt = null;
+                postCloseAt = Date.now() + POST_IQAMAH_MS;
+                adzanSub.textContent = 'Waktu Iqamah · Mode TV tutup dalam';
+                iqamahCount.textContent = formatMmSs(POST_IQAMAH_MS);
+                iqamahCount.classList.add('iqamah-now');
+                playIqamahChime();
                 return;
             }
-            adzanSub.textContent = 'Waktu Iqamah';
-            iqamahCount.textContent = '00:00';
-            iqamahCount.classList.add('iqamah-now');
-            stopIqamahCountdown();
-            playIqamahChime();
-            setTimeout(() => goHome(true), 5000);
+            if (postCloseAt) {
+                const left = postCloseAt - Date.now();
+                if (left > 0) {
+                    adzanSub.textContent = 'Waktu Iqamah · Mode TV tutup dalam';
+                    iqamahCount.textContent = formatMmSs(left);
+                    return;
+                }
+                stopIqamahCountdown();
+                goHome(true);
+            }
         }
 
         function startIqamahCountdown(prayer) {
             stopIqamahCountdown();
             activePrayerId = prayer.id;
             iqamahEndsAt = Date.now() + IQAMAH_MS;
+            postCloseAt = null;
             adzanTitle.textContent = `Adzan ${prayer.label}`;
             adzanSub.textContent = 'Menuju Iqamah';
-            iqamahCount.textContent = '10:00';
+            iqamahCount.textContent = IQAMAH_START_LABEL;
             iqamahCount.classList.remove('iqamah-now');
             overlay.classList.remove('hidden');
             tickIqamah();
@@ -294,16 +297,6 @@
             }
         });
 
-        async function startDisplay(withSound) {
-            boot.classList.add('hidden');
-            if (withSound) await engine.enableSound();
-            else engine.disableSound();
-            await engine.start();
-            try { await document.documentElement.requestFullscreen(); } catch (_) {}
-        }
-
-        btnStart.addEventListener('click', () => startDisplay(true));
-        btnStartMute.addEventListener('click', () => startDisplay(false));
         btnSound.addEventListener('click', () => engine.toggleSound());
         btnClose.addEventListener('click', () => goHome(false));
         btnFs.addEventListener('click', async () => {
@@ -314,10 +307,54 @@
             }
         });
 
-        if (autoStart) {
-            const preferSound = localStorage.getItem('alriwaf_tv_adzan_sound') === '1';
-            startDisplay(preferSound).catch(() => startDisplay(false));
+        // Langsung Mode TV — suara mengikuti IsEnabled di Admin · Suara Adzan
+        let lastTickerText = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ticker ?? ""));
+        async function refreshTvCatatan() {
+            try {
+                const res = await fetch('/api/tv-status?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const shell = document.getElementById('tv-shell');
+                const tickerEl = document.getElementById('tv-ticker');
+                const label = document.getElementById('tv-ticker-label');
+                const textEl = document.getElementById('tv-ticker-text');
+                const span = document.getElementById('tv-ticker-span');
+                const text = (data.ticker || '').trim();
+                if (!text) {
+                    if (tickerEl) tickerEl.style.display = 'none';
+                    if (shell) shell.classList.remove('has-ticker');
+                    lastTickerText = '';
+                    return;
+                }
+                if (tickerEl) tickerEl.style.display = '';
+                if (shell) shell.classList.add('has-ticker');
+                if (label) label.textContent = data.label || 'Catatan';
+                if (text !== lastTickerText) {
+                    lastTickerText = text;
+                    if (span) span.textContent = text;
+                    if (textEl) {
+                        const sec = data.tickerSeconds || 20;
+                        textEl.style.animation = 'none';
+                        void textEl.offsetWidth;
+                        textEl.style.animation = '';
+                        textEl.style.animationDuration = sec + 's';
+                    }
+                }
+            } catch (_) {}
         }
+
+        (async function bootTv() {
+            try {
+                if (soundFromDb) await engine.enableSound();
+                else engine.disableSound();
+            } catch (_) {
+                engine.disableSound();
+            }
+            await engine.start();
+            await refreshTvCatatan();
+            setInterval(refreshTvCatatan, 60 * 1000);
+            try { await document.documentElement.requestFullscreen(); } catch (_) {}
+        })();
     </script>
 </body>
 </html>

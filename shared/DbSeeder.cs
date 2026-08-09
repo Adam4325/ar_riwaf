@@ -36,19 +36,19 @@ public static class DbSeeder
 
         db.SiteSettings.Add(new SiteSetting
         {
-            NamaMasjid = "AL-IKHLAS",
-            Tagline = "Masjid Raya",
-            Alamat = "Jl. Kebayoran Baru No. 45, Jakarta Selatan",
+            NamaMasjid = "Jami Royyuf",
+            Tagline = "Masjid Jami Ciomas Hills",
+            Alamat = "Ciomas Hills, Bogor",
             Telepon = "+62 812-3456-7890",
             LogoFile = null,
             DeskripsiFooter = "Wadah silaturahmi, pusat keagamaan, dan pemberdayaan sosial ekonomi umat islam. Memakmurkan dan dimakmurkan oleh jamaah.",
             LayananPengurus = "Menerima Konsultasi Syariah, Bimbingan Zakat, Mualaf, serta Pengurusan Jenazah 24 Jam.",
-            CopyrightText = "© 2026 DKM Masjid Raya Al-Ikhlas. Seluruh Hak Cipta Dilindungi.",
-            KotaShalat = "Jakarta",
+            CopyrightText = "© 2026 DKM Jami Royyuf · Masjid Jami Ciomas Hills. Seluruh Hak Cipta Dilindungi.",
+            KotaShalat = "Bogor",
             NegaraShalat = "Indonesia",
-            SeoTitle = "AL-IKHLAS - Masjid Raya | Portal Resmi",
-            SeoDescription = "Portal resmi Masjid Raya Al-Ikhlas: jadwal shalat, berita, donasi, dan informasi kegiatan jamaah.",
-            SeoKeywords = "masjid, al-ikhlas, jadwal shalat, donasi, portal masjid",
+            SeoTitle = "Jami Royyuf - Masjid Jami Ciomas Hills | Portal Resmi",
+            SeoDescription = "Portal resmi Jami Royyuf (Masjid Jami Ciomas Hills): jadwal shalat, berita, donasi, dan informasi kegiatan jamaah.",
+            SeoKeywords = "masjid, jami royyuf, ciomas hills, jadwal shalat, donasi, portal masjid",
             UpdatedAt = now
         });
 
@@ -551,6 +551,58 @@ public static class DbSeeder
             });
             await db.SaveChangesAsync();
         }
+
+        // Bulk jadwal imam Jumat: 14 Agu 2026 s/d akhir Des 2026
+        // Bilal/Muadzin tetap; imam berputar.
+        const string bilal = "Bpk Amit";
+        const string muadzin = "Bpk Pupu";
+        const string catatan = "Selamat menunaikan ibadah sholat jum'at";
+        string[] imams =
+        [
+            "Bpk Adam Sumarna, S.Kom",
+            "Azwar Anas",
+            "Bpk H. Ade Anwar, S.Ag",
+            "Bpk Malik Sudrajat, S.Pd.I",
+            "Bpk Asep Suhendar, S.Pd.I",
+            "Bpk Ustadz Makmur"
+        ];
+
+        var start = new DateOnly(2026, 8, 14);
+        var end = new DateOnly(2026, 12, 25);
+        var fridays = new List<DateOnly>();
+        for (var d = start; d <= end; d = d.AddDays(1))
+        {
+            if (d.DayOfWeek == DayOfWeek.Friday)
+                fridays.Add(d);
+        }
+
+        var existing = await db.JumatPetugas
+            .Where(x => x.Tanggal >= start && x.Tanggal <= end)
+            .ToDictionaryAsync(x => x.Tanggal);
+
+        var changed = false;
+        for (var i = 0; i < fridays.Count; i++)
+        {
+            var tgl = fridays[i];
+            if (existing.ContainsKey(tgl))
+                continue; // jangan timpa Catatan/Imam yang sudah diubah di Admin
+
+            var imam = imams[i % imams.Length];
+            db.JumatPetugas.Add(new JumatPetugas
+            {
+                Tanggal = tgl,
+                Imam = imam,
+                Bilal = bilal,
+                Muadzin = muadzin,
+                Catatan = catatan,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
+            changed = true;
+        }
+
+        if (changed)
+            await db.SaveChangesAsync();
     }
 
     public static async Task SeedKepengurusanMenuAsync(AppDbContext db)
@@ -611,5 +663,136 @@ public static class DbSeeder
         if (!changed) return;
         setting.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>Pastikan branding = Jami Royyuf / Masjid Jami Ciomas Hills.</summary>
+    public static async Task SeedSiteBrandingAsync(AppDbContext db)
+    {
+        const string nama = "Jami Royyuf";
+        const string tagline = "Masjid Jami Ciomas Hills";
+        var now = DateTimeOffset.UtcNow;
+
+        var setting = await db.SiteSettings.FirstOrDefaultAsync();
+        if (setting is null)
+        {
+            db.SiteSettings.Add(new SiteSetting
+            {
+                NamaMasjid = nama,
+                Tagline = tagline,
+                Alamat = "Ciomas Hills, Bogor",
+                Telepon = "",
+                DeskripsiFooter = "Wadah silaturahmi, pusat keagamaan, dan pemberdayaan sosial ekonomi umat islam. Memakmurkan dan dimakmurkan oleh jamaah.",
+                LayananPengurus = "Menerima Konsultasi Syariah, Bimbingan Zakat, Mualaf, serta Pengurusan Jenazah 24 Jam.",
+                CopyrightText = "© 2026 DKM Jami Royyuf · Masjid Jami Ciomas Hills. Seluruh Hak Cipta Dilindungi.",
+                KotaShalat = "Bogor",
+                NegaraShalat = "Indonesia",
+                SeoTitle = "Jami Royyuf - Masjid Jami Ciomas Hills | Portal Resmi",
+                SeoDescription = "Portal resmi Jami Royyuf (Masjid Jami Ciomas Hills): jadwal shalat, berita, donasi, dan informasi kegiatan jamaah.",
+                SeoKeywords = "masjid, jami royyuf, ciomas hills, jadwal shalat, donasi, portal masjid",
+                UpdatedAt = now
+            });
+            await db.SaveChangesAsync();
+            return;
+        }
+
+        var changed = false;
+
+        if (!string.Equals(setting.NamaMasjid, nama, StringComparison.Ordinal)
+            || setting.NamaMasjid.Contains("Arroyuf", StringComparison.OrdinalIgnoreCase))
+        {
+            setting.NamaMasjid = nama;
+            changed = true;
+        }
+        if (!string.Equals(setting.Tagline, tagline, StringComparison.Ordinal))
+        {
+            setting.Tagline = tagline;
+            changed = true;
+        }
+        if (string.IsNullOrWhiteSpace(setting.Alamat)
+            || setting.Alamat.Contains("Kebayoran", StringComparison.OrdinalIgnoreCase)
+            || setting.Alamat.Contains("Database belum", StringComparison.OrdinalIgnoreCase))
+        {
+            setting.Alamat = "Ciomas Hills, Bogor";
+            changed = true;
+        }
+        if (string.Equals(setting.KotaShalat, "Jakarta", StringComparison.OrdinalIgnoreCase)
+            || string.IsNullOrWhiteSpace(setting.KotaShalat))
+        {
+            setting.KotaShalat = "Bogor";
+            changed = true;
+        }
+
+        if (setting.CopyrightText.Contains("Ikhlas", StringComparison.OrdinalIgnoreCase)
+            || setting.CopyrightText.Contains("Arroyuf", StringComparison.OrdinalIgnoreCase)
+            || string.IsNullOrWhiteSpace(setting.CopyrightText))
+        {
+            setting.CopyrightText = "© 2026 DKM Jami Royyuf · Masjid Jami Ciomas Hills. Seluruh Hak Cipta Dilindungi.";
+            changed = true;
+        }
+        if (string.IsNullOrWhiteSpace(setting.SeoTitle)
+            || setting.SeoTitle.Contains("IKHLAS", StringComparison.OrdinalIgnoreCase)
+            || setting.SeoTitle.Contains("Arroyuf", StringComparison.OrdinalIgnoreCase)
+            || !setting.SeoTitle.Contains("Ciomas", StringComparison.OrdinalIgnoreCase))
+        {
+            setting.SeoTitle = "Jami Royyuf - Masjid Jami Ciomas Hills | Portal Resmi";
+            changed = true;
+        }
+        if (string.IsNullOrWhiteSpace(setting.SeoDescription)
+            || setting.SeoDescription.Contains("Ikhlas", StringComparison.OrdinalIgnoreCase)
+            || setting.SeoDescription.Contains("Arroyuf", StringComparison.OrdinalIgnoreCase)
+            || !setting.SeoDescription.Contains("Ciomas", StringComparison.OrdinalIgnoreCase))
+        {
+            setting.SeoDescription = "Portal resmi Jami Royyuf (Masjid Jami Ciomas Hills): jadwal shalat, berita, donasi, dan informasi kegiatan jamaah.";
+            changed = true;
+        }
+        if (string.IsNullOrWhiteSpace(setting.SeoKeywords)
+            || setting.SeoKeywords.Contains("ikhlas", StringComparison.OrdinalIgnoreCase)
+            || setting.SeoKeywords.Contains("arroyuf", StringComparison.OrdinalIgnoreCase)
+            || setting.SeoKeywords.Contains("Arroyuf", StringComparison.OrdinalIgnoreCase)
+            || !setting.SeoKeywords.Contains("ciomas", StringComparison.OrdinalIgnoreCase)
+            || !setting.SeoKeywords.Contains("jami royyuf", StringComparison.OrdinalIgnoreCase))
+        {
+            setting.SeoKeywords = "masjid, jami royyuf, ciomas hills, jadwal shalat, donasi, portal masjid";
+            changed = true;
+        }
+
+        if (!changed) return;
+        setting.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync();
+    }
+
+    public static async Task SeedAdzanSoundsAsync(AppDbContext db)
+    {
+        var now = DateTimeOffset.UtcNow;
+
+        if (!await db.Menus.AnyAsync(m => m.Url == "/Admin/AdzanSound"))
+        {
+            var maxUrutan = await db.Menus.Where(m => m.Tipe == MenuTypes.Admin).MaxAsync(m => (int?)m.Urutan) ?? 0;
+            db.Menus.Add(new Menu
+            {
+                Judul = "Suara Adzan",
+                Url = "/Admin/AdzanSound",
+                Tipe = MenuTypes.Admin,
+                Urutan = maxUrutan + 1,
+                Icon = "volume",
+                IsActive = true,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.AdzanSounds.AnyAsync())
+        {
+            db.AdzanSounds.Add(new AdzanSound
+            {
+                Nama = "Alarm Adzan Default",
+                SourcePath = "/sounds/alarm_adzan.mp3",
+                IsEnabled = true,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
+            await db.SaveChangesAsync();
+        }
     }
 }

@@ -1,7 +1,7 @@
 @using AlRiwaf.Data.Entities
 @using AlRiwaf.Web.Models
 @{
-    var setting = (SiteSetting)(ViewBag.Setting ?? new SiteSetting { NamaMasjid = "AL-IKHLAS", Tagline = "Masjid Raya" });
+    var setting = (SiteSetting)(ViewBag.Setting ?? new SiteSetting { NamaMasjid = "Jami Royyuf", Tagline = "Masjid Jami Ciomas Hills" });
     var menus = (List<Menu>)(ViewBag.PublicMenus ?? new List<Menu>());
     var requestBase = $"{Context.Request.Scheme}://{Context.Request.Host.Value}";
     var path = Context.Request.Path.HasValue ? Context.Request.Path.Value! : "/";

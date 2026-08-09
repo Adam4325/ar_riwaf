@@ -89,8 +89,8 @@ body.tv-body {
     padding: .85rem 2rem;
     min-height: var(--header-h);
 }
-.brand { font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; }
-.tag { color: var(--muted); font-size: .88rem; margin-top: .15rem; }
+.brand { font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; color: #f8fffb; }
+.tag { color: #b7e0cc; font-size: .88rem; margin-top: .15rem; }
 .header-actions { display: flex; gap: .5rem; }
 
 .tv-shell {
@@ -128,17 +128,23 @@ body.tv-jumat .tv-main {
     backdrop-filter: blur(2px);
 }
 .clock {
+    font-family: "Orbitron", "Plus Jakarta Sans", monospace;
     font-size: clamp(3.2rem, 10vw, 7.5rem);
     font-weight: 800;
     letter-spacing: .04em;
     line-height: 1;
+    color: #ffffff;
+    text-shadow:
+        0 1px 0 rgba(0,0,0,.35),
+        0 0 18px rgba(255,255,255,.18);
 }
-.date { margin-top: .55rem; color: var(--muted); font-size: clamp(.95rem, 1.8vw, 1.25rem); }
+.date { margin-top: .55rem; color: #c8ead9; font-size: clamp(.95rem, 1.8vw, 1.25rem); }
 .next-line {
     margin-top: .7rem;
-    color: var(--amber);
+    color: #ffd666;
     font-size: clamp(1.05rem, 2.4vw, 1.75rem);
     font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,.35);
 }
 
 .prayer-grid {
@@ -148,8 +154,8 @@ body.tv-jumat .tv-main {
     min-height: 0;
 }
 .tv-card {
-    background: rgba(4, 28, 20, .48);
-    border: 1px solid var(--line);
+    background: rgba(8, 40, 30, .72);
+    border: 1px solid rgba(255,255,255,.18);
     border-radius: 18px;
     display: grid;
     place-content: center;
@@ -159,31 +165,40 @@ body.tv-jumat .tv-main {
     padding: .65rem .5rem;
     transition: .25s ease;
     backdrop-filter: blur(2px);
+    color: #f8fffb;
 }
 .tv-card span {
     text-transform: uppercase;
     letter-spacing: .08em;
     font-size: clamp(.72rem, 1.2vw, .95rem);
-    color: var(--muted);
+    color: #c5e6d4;
     font-weight: 700;
 }
 .tv-card strong {
+    font-family: "Orbitron", "Plus Jakarta Sans", monospace;
     font-size: clamp(1.55rem, 3.6vw, 2.85rem);
     font-weight: 800;
     line-height: 1.1;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.4);
 }
 .tv-card.next {
-    background: #0b3d2e;
-    border-color: rgba(240,193,75,.45);
-    box-shadow: 0 0 0 2px rgba(240,193,75,.25);
+    background: #10523c;
+    border-color: rgba(240,193,75,.65);
+    box-shadow: 0 0 0 2px rgba(240,193,75,.28);
 }
-.tv-card.next span { color: var(--amber); }
+.tv-card.next span { color: #ffe08a; }
+.tv-card.next strong { color: #fff8e1; }
 .tv-card.now {
     background: var(--amber);
     color: #1a1400;
     border-color: transparent;
 }
-.tv-card.now span, .tv-card.now strong { color: #1a1400; }
+.tv-card.now span,
+.tv-card.now strong {
+    color: #1a1400;
+    text-shadow: none;
+}
 
 .petugas-panel {
     background: rgba(4, 28, 20, .45);
@@ -242,6 +257,7 @@ body.tv-jumat .tv-main {
     font-size: clamp(.95rem, 2vw, 1.35rem);
     font-weight: 800;
     line-height: 1.25;
+    color: #ffffff;
 }
 .petugas-note {
     margin: .65rem 0 0;
@@ -381,11 +397,34 @@ body.tv-jumat .tv-main {
     to { opacity: 1; transform: scale(1); }
 }
 
+/* Mode TV sebagai modal fullscreen di beranda */
+.tv-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: #041c14;
+    color: #f3fff8; /* override text-slate-800 dari body beranda */
+}
+.tv-modal.hidden {
+    display: none !important;
+}
+.tv-modal-inner {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    color: #f3fff8;
+}
+.tv-modal .adzan-overlay {
+    position: absolute;
+    z-index: 50;
+}
+
 @media (max-width: 900px) {
     .tv-header { padding: .75rem 1rem; }
     .tv-main { padding: 0 1rem .75rem; grid-template-rows: auto !important; overflow: auto; }
     .prayer-grid { grid-template-columns: repeat(2, 1fr); }
     .petugas-grid { grid-template-columns: 1fr; }
     body.tv-body { overflow: auto; height: auto; min-height: 100dvh; }
+    .tv-modal-inner.tv-body { overflow: auto; height: 100%; min-height: 100dvh; }
     .tv-ticker { height: auto; min-height: var(--ticker-h); }
 }

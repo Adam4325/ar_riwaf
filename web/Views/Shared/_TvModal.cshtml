@@ -1,0 +1,92 @@
+@model AlRiwaf.Web.Models.HomeViewModel
+@{
+    var s = Model.Setting;
+    var petugas = Model.PetugasJumat;
+    var runningCatatan = Model.RunningCatatan?.Trim();
+    var hasCatatan = !string.IsNullOrWhiteSpace(runningCatatan);
+    string? ticker = null;
+    string tickerLabel = "Info";
+    if (Model.IsJumat)
+    {
+        tickerLabel = "Jumat";
+        ticker = petugas is null
+            ? "Hari Jumat · Petugas belum diatur di Admin · Petugas Jumat"
+            : $"Petugas Jumat · Imam: {petugas.Imam} · Bilal: {petugas.Bilal} · Muadzin: {petugas.Muadzin}"
+              + (hasCatatan ? $" · {runningCatatan}" : "");
+    }
+    else if (hasCatatan)
+    {
+        tickerLabel = "Catatan";
+        ticker = runningCatatan;
+    }
+    var hasTicker = !string.IsNullOrEmpty(ticker);
+    var tickerSeconds = hasTicker
+        ? Math.Clamp(10 + (ticker!.Length * 0.28), 16, 48)
+        : 20;
+}
+
+<div id="tv-modal" class="tv-modal hidden @(Model.IsJumat ? "tv-jumat" : "")" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Mode TV Jadwal Shalat">
+    <div class="tv-body tv-modal-inner">
+        <div class="tv-mosque-bg" aria-hidden="true"></div>
+
+        <header class="tv-header">
+            <div>
+                <div class="brand">@s.NamaMasjid</div>
+                <div class="tag">@s.Tagline</div>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="tv-btn-sound" class="chip">Suara OFF</button>
+                <button type="button" id="tv-btn-fs" class="chip">Fullscreen</button>
+                <button type="button" id="tv-btn-close" class="chip chip-close" title="Tutup Mode TV">Close</button>
+            </div>
+        </header>
+
+        <div id="tv-shell" class="tv-shell @(hasTicker ? "has-ticker" : "")">
+            <main class="tv-main">
+                <section class="clock-panel">
+                    <div id="tv-clock" class="clock">--:--:--</div>
+                    <div id="tv-date" class="date">-</div>
+                    <div id="tv-next" class="next-line">Memuat jadwal...</div>
+                </section>
+
+                <section id="tv-petugas-panel" class="petugas-panel" aria-label="Petugas Jumat" style="@(Model.IsJumat ? null : "display:none")">
+                    <div class="petugas-head">
+                        <span class="petugas-badge">Jumat</span>
+                        <h2>Petugas Shalat Jumat</h2>
+                    </div>
+                    <div id="tv-petugas-grid" class="petugas-grid" style="@(petugas is null ? "display:none" : null)">
+                        <div class="petugas-card"><span>Imam</span><strong id="tv-petugas-imam">@(petugas?.Imam ?? "-")</strong></div>
+                        <div class="petugas-card"><span>Bilal</span><strong id="tv-petugas-bilal">@(petugas?.Bilal ?? "-")</strong></div>
+                        <div class="petugas-card"><span>Muadzin</span><strong id="tv-petugas-muadzin">@(petugas?.Muadzin ?? "-")</strong></div>
+                    </div>
+                    <p id="tv-petugas-empty" class="petugas-empty" style="@(petugas is null && Model.IsJumat ? null : "display:none")">Petugas belum diatur di Admin · Petugas Jumat</p>
+                </section>
+
+                <section class="prayer-grid">
+                    <div class="tv-card" id="tv-card-subuh" data-prayer="subuh"><span>Subuh</span><strong id="tv-subuh">--:--</strong></div>
+                    <div class="tv-card" id="tv-card-dzuhur" data-prayer="dzuhur"><span>Dzuhur</span><strong id="tv-dzuhur">--:--</strong></div>
+                    <div class="tv-card" id="tv-card-ashar" data-prayer="ashar"><span>Ashar</span><strong id="tv-ashar">--:--</strong></div>
+                    <div class="tv-card" id="tv-card-maghrib" data-prayer="maghrib"><span>Maghrib</span><strong id="tv-maghrib">--:--</strong></div>
+                    <div class="tv-card" id="tv-card-isya" data-prayer="isya"><span>Isya</span><strong id="tv-isya">--:--</strong></div>
+                </section>
+            </main>
+        </div>
+
+        <div id="tv-ticker" class="tv-ticker" aria-label="Catatan" style="@(hasTicker ? null : "display:none")">
+            <div id="tv-ticker-label" class="tv-ticker-label">@tickerLabel</div>
+            <div class="tv-ticker-track">
+                <div id="tv-ticker-text" class="tv-ticker-text" style="animation-duration: @(tickerSeconds.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))s">
+                    <span id="tv-ticker-span">@(ticker ?? "")</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="tv-adzan-overlay" class="adzan-overlay hidden">
+            <div class="adzan-arabic font-arabic">الله أكبر</div>
+            <div id="tv-adzan-title" class="adzan-title">Waktu Adzan</div>
+            <div id="tv-adzan-sub" class="adzan-sub">Menuju Iqamah</div>
+            <div id="tv-iqamah-count" class="iqamah-count">@(Model.IsJumat ? "10:00" : "05:00")</div>
+            <div class="iqamah-label">menit menuju Iqamah</div>
+        </div>
+    </div>
+</div>

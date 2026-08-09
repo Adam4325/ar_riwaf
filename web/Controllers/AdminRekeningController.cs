@@ -1,5 +1,6 @@
 using AlRiwaf.Data;
 using AlRiwaf.Data.Entities;
+using AlRiwaf.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +15,12 @@ public class AdminRekeningController(AppDbContext db) : Controller
         string.Equals(User.FindFirst("level_akses")?.Value, AccessLevels.Edit, StringComparison.OrdinalIgnoreCase);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
         ViewBag.CanEdit = CanEdit;
-        var items = await db.RekeningDonasi.OrderBy(r => r.Urutan).ToListAsync();
-        return View("~/Views/Admin/Rekening/Index.cshtml", items);
+        var paged = await db.RekeningDonasi.OrderBy(r => r.Urutan).ToPagedAsync(page);
+        this.SetPager(paged);
+        return View("~/Views/Admin/Rekening/Index.cshtml", paged.Items);
     }
 
     [HttpGet("Create")]

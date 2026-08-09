@@ -16,7 +16,8 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/display-tv.css" asp-append-version="true" />
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-arabic { font-family: 'Amiri', serif; }
@@ -144,16 +145,16 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-6 mb-6 gap-3">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">Jadwal Shalat Hari Ini</h3>
-                    <p class="text-xs text-slate-500">@s.KotaShalat & Sekitarnya · Realtime API</p>
+                    <p class="text-xs text-slate-500">@s.KotaShalat & Sekitarnya · Jadwal via server cache</p>
                     <p id="next-prayer-info" class="text-sm font-semibold text-emerald-700 mt-2">Memuat jadwal...</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="btn-adzan-sound" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition">
                         Aktifkan Suara Adzan
                     </button>
-                    <a href="/Home/Display" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-950 text-amber-300 hover:bg-emerald-900 transition">
+                    <button type="button" id="btn-mode-tv" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-950 text-amber-300 hover:bg-emerald-900 transition">
                         Mode TV
-                    </a>
+                    </button>
                 </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 text-center">
@@ -323,6 +324,7 @@
     </footer>
 
     <partial name="_KepengurusanModal" />
+    <partial name="_TvModal" model="Model" />
 
     <script src="~/js/prayer-adzan.js" asp-append-version="true"></script>
     <script>
@@ -331,26 +333,302 @@
 
         const city = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.KotaShalat));
         const country = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.NegaraShalat));
-        const adzanUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-            string.IsNullOrEmpty(s.AdzanFile) ? "/sounds/adzan.mp3" : $"/uploads/adzan/{s.AdzanFile}"));
+        const adzanUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AdzanUrl));
+        const soundFromDb = @Html.Raw(Model.SoundEnabled ? "true" : "false");
+        const isJumat = @Html.Raw(Model.IsJumat ? "true" : "false");
+        const initialTimings = @Html.Raw(Model.PrayerTimes is null
+            ? "null"
+            : System.Text.Json.JsonSerializer.Serialize(new {
+                subuh = Model.PrayerTimes.Subuh,
+                dzuhur = Model.PrayerTimes.Dzuhur,
+                ashar = Model.PrayerTimes.Ashar,
+                maghrib = Model.PrayerTimes.Maghrib,
+                isya = Model.PrayerTimes.Isya
+            }));
+        const IQAMAH_MS = (isJumat ? 10 : 5) * 60 * 1000;
+        const IQAMAH_START_LABEL = isJumat ? '10:00' : '05:00';
+        const PRE_ADZAN_MS = 10 * 60 * 1000;
+        const POST_IQAMAH_MS = 10 * 60 * 1000;
 
         const btnSound = document.getElementById('btn-adzan-sound');
+        const btnModeTv = document.getElementById('btn-mode-tv');
         const nextInfo = document.getElementById('next-prayer-info');
         const banner = document.getElementById('adzan-banner');
+        const tvModal = document.getElementById('tv-modal');
+        const tvBtnSound = document.getElementById('tv-btn-sound');
+        const tvBtnFs = document.getElementById('tv-btn-fs');
+        const tvBtnClose = document.getElementById('tv-btn-close');
+        const tvClock = document.getElementById('tv-clock');
+        const tvDate = document.getElementById('tv-date');
+        const tvNext = document.getElementById('tv-next');
+        const tvOverlay = document.getElementById('tv-adzan-overlay');
+        const tvAdzanTitle = document.getElementById('tv-adzan-title');
+        const tvAdzanSub = document.getElementById('tv-adzan-sub');
+        const tvIqamahCount = document.getElementById('tv-iqamah-count');
+
         const baseCard = 'prayer-card p-4 rounded-xl border transition';
         const idleCard = baseCard + ' bg-slate-50 border-slate-100';
         const nextCard = baseCard + ' bg-emerald-950 text-white shadow-md border-emerald-800';
         const nowCard = baseCard + ' bg-amber-400 text-slate-950 shadow-md border-amber-300';
 
+        let tvOpen = false;
+        let iqamahEndsAt = null;
+        let iqamahTimer = null;
+        let postCloseAt = null;
+        let activePrayerId = null;
+        let audioCtx = null;
+
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function formatMmSs(ms) {
+            if (ms < 0) ms = 0;
+            const total = Math.floor(ms / 1000);
+            return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+        }
+        function dayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
         function syncSoundBtn(enabled) {
             btnSound.textContent = enabled ? 'Suara Adzan: ON' : 'Aktifkan Suara Adzan';
             btnSound.className = enabled
                 ? 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-700 text-white hover:bg-emerald-600 transition'
                 : 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-200 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition';
+            if (tvBtnSound) {
+                tvBtnSound.textContent = enabled ? 'Suara ON' : 'Suara OFF';
+                tvBtnSound.classList.toggle('on', enabled);
+            }
+        }
+        function getAudioCtx() {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtx) audioCtx = new Ctx();
+            return audioCtx;
+        }
+        async function playIqamahChime() {
+            if (!engine.soundEnabled) return;
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            try {
+                if (ctx.state === 'suspended') await ctx.resume();
+                const pattern = [
+                    { f: 880, at: 0, dur: 0.18 },
+                    { f: 880, at: 0.28, dur: 0.18 },
+                    { f: 1174.66, at: 0.56, dur: 0.45 }
+                ];
+                const t0 = ctx.currentTime + 0.02;
+                pattern.forEach(({ f, at, dur }) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = 'sine';
+                    o.frequency.value = f;
+                    g.gain.setValueAtTime(0.0001, t0 + at);
+                    g.gain.exponentialRampToValueAtTime(0.28, t0 + at + 0.03);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+                    o.connect(g);
+                    g.connect(ctx.destination);
+                    o.start(t0 + at);
+                    o.stop(t0 + at + dur + 0.02);
+                });
+            } catch (_) {}
+        }
+
+        function stopIqamahTimers() {
+            if (iqamahTimer) { clearInterval(iqamahTimer); iqamahTimer = null; }
+            iqamahEndsAt = null;
+            postCloseAt = null;
+        }
+
+        function openTvModal(prayerId) {
+            if (tvOpen) return;
+            tvOpen = true;
+            if (prayerId) activePrayerId = prayerId;
+            tvModal.classList.remove('hidden');
+            tvModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            try { document.documentElement.requestFullscreen(); } catch (_) {}
+            refreshTvCatatan();
+            startTvCatatanPolling();
+        }
+
+        function closeTvModal(markClosed) {
+            if (!tvOpen && tvModal.classList.contains('hidden')) return;
+            stopIqamahTimers();
+            stopTvCatatanPolling();
+            if (tvOverlay) tvOverlay.classList.add('hidden');
+            tvOpen = false;
+            tvModal.classList.add('hidden');
+            tvModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            if (markClosed && activePrayerId) {
+                sessionStorage.setItem('alriwaf_tv_closed_' + dayKey() + '_' + activePrayerId, '1');
+            }
+            try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {}
+            activePrayerId = null;
+        }
+
+        let tvCatatanTimer = null;
+        let lastTickerText = '';
+
+        function applyTvCatatan(data) {
+            if (!data) return;
+            const shell = document.getElementById('tv-shell');
+            const ticker = document.getElementById('tv-ticker');
+            const label = document.getElementById('tv-ticker-label');
+            const textEl = document.getElementById('tv-ticker-text');
+            const span = document.getElementById('tv-ticker-span');
+            const petugasPanel = document.getElementById('tv-petugas-panel');
+            const petugasGrid = document.getElementById('tv-petugas-grid');
+            const petugasEmpty = document.getElementById('tv-petugas-empty');
+
+            if (data.isJumat) {
+                tvModal.classList.add('tv-jumat');
+                if (petugasPanel) petugasPanel.style.display = '';
+                if (data.petugas) {
+                    const imam = document.getElementById('tv-petugas-imam');
+                    const bilal = document.getElementById('tv-petugas-bilal');
+                    const muadzin = document.getElementById('tv-petugas-muadzin');
+                    if (imam) imam.textContent = data.petugas.imam || data.petugas.Imam || '-';
+                    if (bilal) bilal.textContent = data.petugas.bilal || data.petugas.Bilal || '-';
+                    if (muadzin) muadzin.textContent = data.petugas.muadzin || data.petugas.Muadzin || '-';
+                    if (petugasGrid) petugasGrid.style.display = '';
+                    if (petugasEmpty) petugasEmpty.style.display = 'none';
+                } else {
+                    if (petugasGrid) petugasGrid.style.display = 'none';
+                    if (petugasEmpty) petugasEmpty.style.display = '';
+                }
+            } else {
+                tvModal.classList.remove('tv-jumat');
+                if (petugasPanel) petugasPanel.style.display = 'none';
+            }
+
+            const text = (data.ticker || '').trim();
+            if (!text) {
+                if (ticker) ticker.style.display = 'none';
+                if (shell) shell.classList.remove('has-ticker');
+                lastTickerText = '';
+                return;
+            }
+
+            if (ticker) ticker.style.display = '';
+            if (shell) shell.classList.add('has-ticker');
+            if (label) label.textContent = data.label || 'Catatan';
+            if (ticker) ticker.setAttribute('aria-label', data.label || 'Catatan');
+
+            if (text !== lastTickerText) {
+                lastTickerText = text;
+                if (span) span.textContent = text;
+                if (textEl) {
+                    const sec = data.tickerSeconds || Math.min(48, Math.max(16, 10 + text.length * 0.28));
+                    textEl.style.animationDuration = sec + 's';
+                    // restart marquee animation
+                    textEl.style.animation = 'none';
+                    void textEl.offsetWidth;
+                    textEl.style.animation = '';
+                    textEl.style.animationDuration = sec + 's';
+                }
+            }
+        }
+
+        async function refreshTvCatatan() {
+            try {
+                const res = await fetch('/api/tv-status?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                applyTvCatatan(data);
+            } catch (_) {}
+        }
+
+        function startTvCatatanPolling() {
+            stopTvCatatanPolling();
+            tvCatatanTimer = setInterval(refreshTvCatatan, 60 * 1000);
+        }
+
+        function stopTvCatatanPolling() {
+            if (tvCatatanTimer) {
+                clearInterval(tvCatatanTimer);
+                tvCatatanTimer = null;
+            }
+        }
+
+        function tickIqamah() {
+            if (iqamahEndsAt) {
+                const left = iqamahEndsAt - Date.now();
+                if (left > 0) {
+                    tvAdzanSub.textContent = 'Menuju Iqamah';
+                    tvIqamahCount.textContent = formatMmSs(left);
+                    tvIqamahCount.classList.remove('iqamah-now');
+                    return;
+                }
+                // Iqamah tiba → tahan modal 10 menit lagi lalu tutup
+                iqamahEndsAt = null;
+                postCloseAt = Date.now() + POST_IQAMAH_MS;
+                tvAdzanSub.textContent = 'Waktu Iqamah · Mode TV tutup dalam';
+                tvIqamahCount.textContent = formatMmSs(POST_IQAMAH_MS);
+                tvIqamahCount.classList.add('iqamah-now');
+                playIqamahChime();
+                return;
+            }
+            if (postCloseAt) {
+                const left = postCloseAt - Date.now();
+                if (left > 0) {
+                    tvAdzanSub.textContent = 'Waktu Iqamah · Mode TV tutup dalam';
+                    tvIqamahCount.textContent = formatMmSs(left);
+                    return;
+                }
+                stopIqamahTimers();
+                closeTvModal(true);
+            }
+        }
+
+        function startIqamahCountdown(prayer) {
+            openTvModal(prayer.id);
+            stopIqamahTimers();
+            activePrayerId = prayer.id;
+            iqamahEndsAt = Date.now() + IQAMAH_MS;
+            postCloseAt = null;
+            tvAdzanTitle.textContent = `Adzan ${prayer.label}`;
+            tvAdzanSub.textContent = 'Menuju Iqamah';
+            tvIqamahCount.textContent = IQAMAH_START_LABEL;
+            tvIqamahCount.classList.remove('iqamah-now');
+            tvOverlay.classList.remove('hidden');
+            tickIqamah();
+            iqamahTimer = setInterval(tickIqamah, 250);
+        }
+
+        function renderTv(state) {
+            if (tvClock) {
+                const d = state.now;
+                tvClock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+            }
+            if (tvDate) {
+                tvDate.textContent = state.now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            }
+            if (state.timings) {
+                ['subuh','dzuhur','ashar','maghrib','isya'].forEach(id => {
+                    const el = document.getElementById('tv-' + id);
+                    if (el) el.textContent = state.timings[id] || '--:--';
+                });
+            }
+            document.querySelectorAll('#tv-modal .tv-card').forEach(c => c.classList.remove('next', 'now'));
+            if (state.next) {
+                document.getElementById('tv-card-' + state.next.id)?.classList.add('next');
+                if (tvNext) tvNext.textContent = `Menuju ${state.next.label} · ${state.countdown}`;
+            } else if (state.current) {
+                document.getElementById('tv-card-' + state.current.id)?.classList.add('now');
+                if (tvNext) tvNext.textContent = `Sekarang waktu ${state.current.label}`;
+            } else if (!state.timings) {
+                if (tvNext) tvNext.textContent = 'Memuat jadwal...';
+            } else {
+                if (tvNext) tvNext.textContent = 'Jadwal hari ini selesai';
+            }
+            if (state.current) {
+                document.getElementById('tv-card-' + state.current.id)?.classList.add('now');
+            }
         }
 
         const engine = new PrayerAdzan({
-            city, country, adzanUrl,
+            city, country, adzanUrl, storageKey: 'alriwaf_adzan_sound',
+            initialTimings,
             onUpdate(state) {
                 if (state.timings) {
                     ['subuh','dzuhur','ashar','maghrib','isya'].forEach(id => {
@@ -388,7 +666,6 @@
                         if (time) time.className = 'text-2xl font-bold';
                     }
                 }
-                // reset labels for idle cards
                 [['subuh','Subuh'],['dzuhur','Dzuhur'],['ashar','Ashar'],['maghrib','Maghrib'],['isya','Isya']].forEach(([id, name]) => {
                     if (state.next?.id === id || state.current?.id === id) return;
                     const card = document.getElementById('card-' + id);
@@ -396,19 +673,19 @@
                     if (label) label.textContent = name;
                 });
                 syncSoundBtn(state.soundEnabled);
+                if (tvOpen) renderTv(state);
 
-                // Auto Mode TV: 10 menit sebelum sholat berikutnya
+                // Auto buka Mode TV 10 menit sebelum adzan
                 if (state.next?.at) {
                     const ms = state.next.at - state.now;
-                    const d = new Date();
-                    const day = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-                    const closedKey = 'alriwaf_tv_closed_' + day + '_' + state.next.id;
-                    const openedKey = 'alriwaf_tv_opened_' + day + '_' + state.next.id;
-                    if (ms > 0 && ms <= 10 * 60 * 1000
+                    const closedKey = 'alriwaf_tv_closed_' + dayKey() + '_' + state.next.id;
+                    const openedKey = 'alriwaf_tv_opened_' + dayKey() + '_' + state.next.id;
+                    if (ms > 0 && ms <= PRE_ADZAN_MS
                         && !sessionStorage.getItem(closedKey)
                         && !sessionStorage.getItem(openedKey)) {
                         sessionStorage.setItem(openedKey, '1');
-                        window.location.href = '/display?auto=1';
+                        openTvModal(state.next.id);
+                        renderTv(state);
                     }
                 }
             },
@@ -416,11 +693,36 @@
                 banner.classList.remove('hidden');
                 banner.textContent = `Waktu ${prayer.label} · Saatnya Adzan`;
                 setTimeout(() => banner.classList.add('hidden'), 120000);
+                startIqamahCountdown(prayer);
             }
         });
 
         btnSound.addEventListener('click', () => engine.toggleSound());
-        engine.start().catch(() => { nextInfo.textContent = 'Gagal memuat jadwal shalat'; });
+        tvBtnSound?.addEventListener('click', () => engine.toggleSound());
+        btnModeTv?.addEventListener('click', () => {
+            openTvModal(null);
+            const st = engine.getState();
+            if (st) renderTv(st);
+        });
+        tvBtnClose?.addEventListener('click', () => closeTvModal(true));
+        tvBtnFs?.addEventListener('click', async () => {
+            if (!document.fullscreenElement) {
+                try { await document.documentElement.requestFullscreen(); } catch (_) {}
+            } else {
+                try { await document.exitFullscreen(); } catch (_) {}
+            }
+        });
+
+        // Start engine dulu (jadwal), suara menyusul — jangan ditahan enableSound
+        engine.start()
+            .then(() => {
+                if (soundFromDb) return engine.enableSound();
+                engine.disableSound();
+            })
+            .catch(() => {
+                nextInfo.textContent = 'Gagal memuat jadwal shalat';
+                if (tvNext) tvNext.textContent = 'Gagal memuat jadwal shalat';
+            });
     </script>
 </body>
 </html>

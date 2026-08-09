@@ -16,7 +16,7 @@ public class PortalController(AppDbContext db) : Controller
         if (page < 1) page = 1;
 
         var setting = await db.SiteSettings.AsNoTracking().FirstOrDefaultAsync()
-                      ?? new SiteSetting { NamaMasjid = "AL-IKHLAS", Tagline = "Masjid Raya" };
+                      ?? new SiteSetting { NamaMasjid = "Jami Royyuf", Tagline = "Masjid Jami Ciomas Hills" };
 
         var query = db.Berita.AsNoTracking()
             .Where(b => b.IsPublished)
@@ -52,7 +52,7 @@ public class PortalController(AppDbContext db) : Controller
         if (berita is null) return NotFound();
 
         ViewBag.Setting = await db.SiteSettings.AsNoTracking().FirstOrDefaultAsync()
-                          ?? new SiteSetting { NamaMasjid = "AL-IKHLAS", Tagline = "Masjid Raya" };
+                          ?? new SiteSetting { NamaMasjid = "Jami Royyuf", Tagline = "Masjid Jami Ciomas Hills" };
         ViewBag.PublicMenus = await db.Menus.AsNoTracking()
             .Where(m => m.IsActive && m.Tipe == MenuTypes.Public)
             .OrderBy(m => m.Urutan)
